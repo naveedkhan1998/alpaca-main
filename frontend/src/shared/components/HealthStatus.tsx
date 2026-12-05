@@ -49,18 +49,18 @@ const ServiceStatusItem = ({
   };
 
   const statusColor = {
-    ok: 'text-success',
-    pending: 'text-warning',
-    error: 'text-destructive',
+    ok: 'text-emerald-600 dark:text-emerald-400',
+    pending: 'text-amber-600 dark:text-amber-400',
+    error: 'text-rose-600 dark:text-rose-400',
   };
 
   return (
-    <div className="flex items-center justify-between px-2 py-1.5">
+    <div className="flex items-center justify-between px-2.5 py-1.5">
       <div className="flex items-center gap-2 text-muted-foreground">
         {getServiceIcon(name)}
-        <span className="text-[12px]">{formatServiceName(name)}</span>
+        <span className="font-mono text-[11px]">{formatServiceName(name)}</span>
       </div>
-      <Circle className={`w-2 h-2 fill-current ${statusColor[status]}`} />
+      <Circle className={`h-2 w-2 fill-current ${statusColor[status]}`} />
     </div>
   );
 };
@@ -88,9 +88,9 @@ const HealthStatusComponent: React.FC<{ compact?: boolean }> = ({
   ).length;
 
   const statusDotColor = {
-    ok: 'bg-success',
-    pending: 'bg-warning',
-    error: 'bg-destructive',
+    ok: 'bg-emerald-500',
+    pending: 'bg-amber-500',
+    error: 'bg-rose-500',
   };
 
   const statusText = {
@@ -109,41 +109,44 @@ const HealthStatusComponent: React.FC<{ compact?: boolean }> = ({
                 <TooltipTrigger asChild>
                   <DropdownMenuTrigger asChild>
                     <SidebarMenuButton
-                      className="flex items-center justify-center w-8 h-8 hover:bg-sidebar-accent/50"
+                      className="flex h-7 w-7 items-center justify-center rounded-none hover:bg-muted/25"
                       aria-label={`System status: ${overallStatus}`}
                     >
                       <span
-                        className={`w-2 h-2 rounded-full shrink-0 ${statusDotColor[overallStatus]} ${overallStatus === 'pending' ? 'animate-pulse' : ''}`}
+                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusDotColor[overallStatus]} ${overallStatus === 'pending' ? 'animate-pulse' : ''}`}
                       />
                     </SidebarMenuButton>
                   </DropdownMenuTrigger>
                 </TooltipTrigger>
-                <TooltipContent side="right">
-                  <p className="text-xs">System Status</p>
+                <TooltipContent
+                  side="right"
+                  className="rounded-none font-mono text-[11px]"
+                >
+                  <p>System Status</p>
                 </TooltipContent>
                 <DropdownMenuContent
-                  className="rounded-md min-w-56"
+                  className="min-w-56 rounded-none border border-border bg-background shadow-none"
                   side="right"
                   align="end"
                   sideOffset={8}
                 >
-                  <DropdownMenuLabel className="flex items-center justify-between px-2 py-1.5">
-                    <span className="text-[12px] font-medium">
+                  <DropdownMenuLabel className="flex items-center justify-between px-2.5 py-1.5">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-foreground">
                       System Status
                     </span>
                     <span
-                      className={`w-2 h-2 rounded-full ${statusDotColor[overallStatus]}`}
+                      className={`h-1.5 w-1.5 rounded-full ${statusDotColor[overallStatus]}`}
                     />
                   </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <div className="px-2 py-1.5">
-                    <p className="text-[11px] text-muted-foreground">
+                  <DropdownMenuSeparator className="bg-border/80" />
+                  <div className="px-2.5 py-1.5">
+                    <p className="font-mono text-[11px] text-muted-foreground">
                       {statusText[overallStatus]}
                     </p>
                   </div>
                   {serviceCount > 0 && (
                     <>
-                      <DropdownMenuSeparator />
+                      <DropdownMenuSeparator className="bg-border/80" />
                       {Object.entries(healthStatus)
                         .sort(([, a], [, b]) => {
                           const order = { error: 0, pending: 1, ok: 2 };
@@ -160,11 +163,11 @@ const HealthStatusComponent: React.FC<{ compact?: boolean }> = ({
                   )}
                   {serviceCount > 0 && (
                     <>
-                      <DropdownMenuSeparator />
-                      <div className="flex items-center gap-3 px-2 py-1.5 text-[11px] text-muted-foreground">
+                      <DropdownMenuSeparator className="bg-border/80" />
+                      <div className="flex items-center gap-3 px-2.5 py-1.5 font-mono text-[10.5px] tabular-nums text-muted-foreground">
                         <span>{healthyCount} healthy</span>
                         {errorCount > 0 && (
-                          <span className="text-destructive">
+                          <span className="text-rose-600 dark:text-rose-400">
                             {errorCount} error{errorCount !== 1 ? 's' : ''}
                           </span>
                         )}
@@ -186,41 +189,43 @@ const HealthStatusComponent: React.FC<{ compact?: boolean }> = ({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
-              className="h-8 px-2.5 hover:bg-sidebar-accent/50 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className="h-7 rounded-none px-2 hover:bg-muted/25 data-[state=open]:bg-muted/30"
               aria-label={`System status: ${overallStatus}`}
             >
               <span
-                className={`w-2 h-2 rounded-full shrink-0 ${statusDotColor[overallStatus]} ${overallStatus === 'pending' ? 'animate-pulse' : ''}`}
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusDotColor[overallStatus]} ${overallStatus === 'pending' ? 'animate-pulse' : ''}`}
               />
-              <span className="text-[12px] text-sidebar-foreground/70">
+              <span className="font-mono text-[10.5px] uppercase tracking-wider text-muted-foreground">
                 Status
               </span>
-              <span className="ml-auto text-[10px] font-mono text-sidebar-foreground/40">
+              <span className="ml-auto font-mono text-[10px] tabular-nums text-muted-foreground/70">
                 {healthyCount}/{serviceCount}
               </span>
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-md"
+            className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-none border border-border bg-background shadow-none"
             side="top"
             align="start"
             sideOffset={4}
           >
-            <DropdownMenuLabel className="flex items-center justify-between px-2 py-1.5">
-              <span className="text-[12px] font-medium">System Status</span>
+            <DropdownMenuLabel className="flex items-center justify-between px-2.5 py-1.5">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-foreground">
+                System Status
+              </span>
               <span
-                className={`w-2 h-2 rounded-full ${statusDotColor[overallStatus]}`}
+                className={`h-1.5 w-1.5 rounded-full ${statusDotColor[overallStatus]}`}
               />
             </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <div className="px-2 py-1.5">
-              <p className="text-[11px] text-muted-foreground">
+            <DropdownMenuSeparator className="bg-border/80" />
+            <div className="px-2.5 py-1.5">
+              <p className="font-mono text-[11px] text-muted-foreground">
                 {statusText[overallStatus]}
               </p>
             </div>
             {serviceCount > 0 && (
               <>
-                <DropdownMenuSeparator />
+                <DropdownMenuSeparator className="bg-border/80" />
                 {Object.entries(healthStatus)
                   .sort(([, a], [, b]) => {
                     const order = { error: 0, pending: 1, ok: 2 };
@@ -233,11 +238,11 @@ const HealthStatusComponent: React.FC<{ compact?: boolean }> = ({
             )}
             {serviceCount > 0 && (
               <>
-                <DropdownMenuSeparator />
-                <div className="flex items-center gap-3 px-2 py-1.5 text-[11px] text-muted-foreground">
+                <DropdownMenuSeparator className="bg-border/80" />
+                <div className="flex items-center gap-3 px-2.5 py-1.5 font-mono text-[10.5px] tabular-nums text-muted-foreground">
                   <span>{healthyCount} healthy</span>
                   {errorCount > 0 && (
-                    <span className="text-destructive">
+                    <span className="text-rose-600 dark:text-rose-400">
                       {errorCount} error{errorCount !== 1 ? 's' : ''}
                     </span>
                   )}

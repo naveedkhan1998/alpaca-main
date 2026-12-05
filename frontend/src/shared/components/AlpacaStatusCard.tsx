@@ -1,8 +1,5 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
   Loader2,
@@ -16,12 +13,12 @@ import {
 import { useCheckAlpacaStatusQuery } from '@/api/alpacaService';
 
 const containerVariants = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 0, y: 8 },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.4,
+      duration: 0.25,
       ease: 'easeOut' as const,
     },
   },
@@ -56,75 +53,68 @@ const AlpacaStatusCard: React.FC = () => {
       variants={containerVariants}
       className="w-full"
     >
-      <Card className="overflow-hidden border-border/40 bg-card">
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div
-                className={`flex items-center justify-center w-8 h-8 rounded-full ${
-                  isConnected && !isLoading
-                    ? 'bg-success/10 text-success'
-                    : isLoading
-                      ? 'bg-muted text-muted-foreground'
-                      : 'bg-destructive/10 text-destructive'
-                }`}
-              >
-                {isLoading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : isConnected ? (
-                  <Wifi className="w-4 h-4" />
-                ) : (
-                  <WifiOff className="w-4 h-4" />
-                )}
-              </div>
-              <div>
-                <CardTitle className="text-base sm:text-lg font-semibold">
-                  Connection Status
-                </CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  Trading platform connection
-                </p>
-              </div>
+      <div className="rounded-none border border-border/80 bg-background">
+        <div className="flex items-center justify-between border-b border-border/80 px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <div
+              className={`flex h-7 w-7 items-center justify-center rounded-none border border-border/80 ${
+                isConnected && !isLoading
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : isLoading
+                    ? 'text-muted-foreground'
+                    : 'text-rose-600 dark:text-rose-400'
+              }`}
+            >
+              {isLoading ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : isConnected ? (
+                <Wifi className="h-3.5 w-3.5" />
+              ) : (
+                <WifiOff className="h-3.5 w-3.5" />
+              )}
             </div>
-
-            <div className="flex items-center gap-2">
-              <StatusBadge status={isConnected} isLoading={isLoading} />
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => refetch()}
-                disabled={isLoading || isFetching}
-                className="w-8 h-8 p-0"
-              >
-                <RefreshCw
-                  className={`w-4 h-4 ${isLoading || isFetching ? 'animate-spin' : ''}`}
-                />
-              </Button>
+            <div>
+              <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-foreground">
+                Connection Status
+              </h3>
+              <p className="font-mono text-[10.5px] text-muted-foreground">
+                Trading platform connection
+              </p>
             </div>
           </div>
-        </CardHeader>
 
-        <CardContent className="pt-0">
-          {errorMessage ? (
-            <Alert
-              variant="destructive"
-              className="border-destructive/20 bg-destructive/5"
+          <div className="flex items-center gap-2">
+            <StatusBadge status={isConnected} isLoading={isLoading} />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => refetch()}
+              disabled={isLoading || isFetching}
+              className="h-7 w-7 rounded-none p-0 text-muted-foreground hover:bg-muted/30 hover:text-foreground"
             >
-              <AlertCircle className="w-4 h-4" />
-              <AlertDescription className="ml-2 text-sm">
-                {errorMessage}
-              </AlertDescription>
-            </Alert>
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${isLoading || isFetching ? 'animate-spin' : ''}`}
+              />
+            </Button>
+          </div>
+        </div>
+
+        <div className="p-4">
+          {errorMessage ? (
+            <div className="flex items-center gap-2.5 border border-border/80 border-l-2 border-l-rose-500 bg-background px-3 py-2.5 font-mono text-xs text-rose-600 dark:text-rose-400">
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+              <span>{errorMessage}</span>
+            </div>
           ) : (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between p-3 border rounded-lg bg-muted/20">
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between border border-border/80 bg-muted/15 px-3 py-2.5">
                 <div className="flex items-center gap-2">
                   {isConnected ? (
-                    <CheckCircle2 className="w-4 h-4 text-success" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                   ) : (
-                    <XCircle className="w-4 h-4 text-destructive" />
+                    <XCircle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
                   )}
-                  <span className="text-sm font-medium">
+                  <span className="font-mono text-xs font-medium text-foreground">
                     {isLoading
                       ? 'Checking connection...'
                       : isConnected
@@ -133,21 +123,23 @@ const AlpacaStatusCard: React.FC = () => {
                   </span>
                 </div>
                 {isConnected && !isLoading && (
-                  <div className="flex items-center gap-1">
-                    <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
-                    <span className="text-xs text-muted-foreground">Live</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                      Live
+                    </span>
                   </div>
                 )}
               </div>
 
-              <div className="flex items-center justify-between px-1 text-xs text-muted-foreground">
+              <div className="flex items-center justify-between font-mono text-[10.5px] tabular-nums text-muted-foreground">
                 <span>Last updated: {new Date().toLocaleTimeString()}</span>
                 <span>Auto-refresh: 60s</span>
               </div>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </motion.div>
   );
 };
@@ -158,30 +150,28 @@ const StatusBadge: React.FC<{ status: boolean; isLoading: boolean }> = ({
 }) => {
   if (isLoading) {
     return (
-      <Badge
-        variant="outline"
-        className="text-xs bg-muted/20 text-muted-foreground border-muted-foreground/20"
-      >
-        <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+      <span className="inline-flex items-center gap-1 border border-border/80 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+        <Loader2 className="h-3 w-3 animate-spin" />
         Checking
-      </Badge>
+      </span>
     );
   }
 
   return (
-    <Badge
-      variant="outline"
-      className={`text-xs ${
+    <span
+      className={`inline-flex items-center gap-1.5 border border-border/80 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
         status
-          ? 'bg-success/10 text-success border-success/20 font-medium'
-          : 'bg-destructive/10 text-destructive border-destructive/20 font-medium'
+          ? 'text-emerald-600 dark:text-emerald-400'
+          : 'text-rose-600 dark:text-rose-400'
       }`}
     >
-      <div
-        className={`w-2 h-2 rounded-full mr-1.5 ${status ? 'bg-success animate-pulse' : 'bg-destructive'}`}
+      <span
+        className={`h-1.5 w-1.5 rounded-full ${
+          status ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'
+        }`}
       />
       {status ? 'Connected' : 'Disconnected'}
-    </Badge>
+    </span>
   );
 };
 

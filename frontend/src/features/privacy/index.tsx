@@ -4,7 +4,6 @@ import {
   PageSubHeader,
   PageContent,
 } from '@/components/PageLayout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Server,
   KeyRound,
@@ -90,82 +89,89 @@ const PrivacyPage = () => {
       }
       variant="clean"
     >
-      <PageContent>
+      <PageContent className="space-y-4">
         {/* Last Updated */}
-        <Card className="mb-8 border-primary/20 bg-gradient-to-br from-primary/5 to-accent/5">
-          <CardContent className="p-6">
-            <p className="text-sm text-muted-foreground">
-              <strong>Last Updated:</strong> October 25, 2025
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              This Privacy Policy outlines the information practices of the
-              Alpaca API Wrapper repository and sample applications. Because you
-              run the stack yourself, you control what data is collected,
-              transmitted, or retained.
-            </p>
-          </CardContent>
-        </Card>
+        <div className="rounded-none border border-border/80 bg-background p-4">
+          <p className="font-mono text-[11px] text-muted-foreground">
+            <strong className="uppercase tracking-wider text-foreground">
+              Last Updated:
+            </strong>{' '}
+            October 25, 2025
+          </p>
+          <p className="mt-1.5 font-mono text-xs leading-relaxed text-muted-foreground">
+            This Privacy Policy outlines the information practices of the Alpaca
+            API Wrapper repository and sample applications. Because you run the
+            stack yourself, you control what data is collected, transmitted, or
+            retained.
+          </p>
+        </div>
 
         {/* Privacy Sections */}
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           {sections.map((section, index) => (
-            <Card
+            <div
               key={index}
-              className="transition-all hover:shadow-lg hover:border-primary/30"
+              className="rounded-none border border-border/80 bg-background"
             >
-              <CardHeader>
-                <CardTitle className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-gradient-to-br from-primary/20 to-accent/20">
-                    <section.icon className="w-5 h-5 text-primary" />
-                  </div>
-                  <span className="text-lg">{section.title}</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-3">
+              <div className="flex items-center gap-2.5 border-b border-border/80 px-4 py-2.5">
+                <section.icon className="h-3.5 w-3.5 text-muted-foreground" />
+                <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-foreground">
+                  {section.title}
+                </h2>
+              </div>
+              <div className="p-4">
+                <ul className="space-y-2.5">
                   {section.content.map((item, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-sm">
-                      <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />
+                    <li
+                      key={idx}
+                      className="flex items-start gap-2 font-mono text-xs leading-relaxed"
+                    >
+                      <span className="mt-1.5 h-1 w-1 flex-shrink-0 bg-foreground" />
                       <span className="text-muted-foreground">{item}</span>
                     </li>
                   ))}
                 </ul>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           ))}
         </div>
 
         {/* Contact Section */}
-        <Card className="mt-8 border-border/50 bg-gradient-to-br from-card/60 to-muted/30">
-          <CardContent className="p-8">
-            <h3 className="mb-4 text-xl font-bold">
-              Planning a Production Deployment?
-            </h3>
-            <p className="mb-4 text-muted-foreground">
-              Review the README and infrastructure docs for guidance on securing
-              Docker services, databases, and secrets management. Adapt this
-              policy to match your environment before onboarding teammates or
-              end users.
+        <div className="rounded-none border border-border/80 bg-background p-5">
+          <h3 className="mb-2 font-mono text-xs font-bold uppercase tracking-wider text-foreground">
+            Planning a Production Deployment?
+          </h3>
+          <p className="mb-4 font-mono text-xs leading-relaxed text-muted-foreground">
+            Review the README and infrastructure docs for guidance on securing
+            Docker services, databases, and secrets management. Adapt this
+            policy to match your environment before onboarding teammates or end
+            users.
+          </p>
+          <div className="flex flex-col gap-1.5 font-mono text-xs">
+            <p>
+              <strong className="uppercase tracking-wider text-foreground">
+                Email:
+              </strong>{' '}
+              <a
+                href="mailto:contact@mnaveedk.com"
+                className="text-foreground underline underline-offset-4 hover:text-muted-foreground"
+              >
+                contact@mnaveedk.com
+              </a>
             </p>
-            <div className="flex flex-col gap-2 text-sm">
-              <p>
-                <strong>Email:</strong>{' '}
-                <a
-                  href="mailto:contact@mnaveedk.com"
-                  className="text-primary hover:underline"
-                >
-                  contact@mnaveedk.com
-                </a>
-              </p>
-              <p>
-                <strong>Support:</strong>{' '}
-                <a href="/contact" className="text-primary hover:underline">
-                  Contact Support
-                </a>
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+            <p>
+              <strong className="uppercase tracking-wider text-foreground">
+                Support:
+              </strong>{' '}
+              <a
+                href="/contact"
+                className="text-foreground underline underline-offset-4 hover:text-muted-foreground"
+              >
+                Contact Support
+              </a>
+            </p>
+          </div>
+        </div>
       </PageContent>
     </PageLayout>
   );

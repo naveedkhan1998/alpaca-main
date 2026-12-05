@@ -1,10 +1,8 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Card, CardContent } from '@/components/ui/card';
 import {
   Select,
   SelectContent,
@@ -52,11 +50,6 @@ import { AssetToolbar } from './AssetToolbar';
 import { AssetCard } from './AssetCard';
 import { useAppDispatch, useAppSelector } from 'src/app/hooks';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
-import {
-  getAssetClassColor,
-  assetAttrBadge,
-  getStatusBadgeClass,
-} from '@/lib/assetTheme';
 
 export const AssetTable: React.FC<{ refetchTrigger?: number }> = ({
   refetchTrigger,
@@ -161,41 +154,39 @@ export const AssetTable: React.FC<{ refetchTrigger?: number }> = ({
   // Density helpers for compact rows - force compact on mobile
   const effectiveDensity = isMobile ? 'compact' : density;
   const isCompact = effectiveDensity === 'compact';
-  const headerCellClass = isCompact ? 'px-3 py-2' : 'px-4 py-3';
-  const bodyCellClass = isCompact ? 'px-3 py-3' : 'px-4 py-4';
+  const headerCellClass = isCompact ? 'px-2.5 py-2' : 'px-3 py-2';
+  const bodyCellClass = isCompact ? 'px-2.5 py-2' : 'px-3 py-2.5';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <AssetToolbar onRefresh={() => refetch()} refreshing={isLoading} />
 
       {error && (
-        <Alert className="border-destructive/50 bg-destructive/5">
-          <AlertTriangle className="w-4 h-4" />
-          <AlertDescription className="text-destructive dark:text-destructive-foreground">
+        <Alert className="rounded-none border border-rose-600/40 dark:border-rose-400/40 bg-background text-rose-600 dark:text-rose-400 shadow-none">
+          <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+          <AlertDescription className="font-mono text-[11px] text-rose-600 dark:text-rose-400">
             {errorMessage}
           </AlertDescription>
         </Alert>
       )}
 
       {viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-px border border-border/80 bg-border/80 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {isLoading ? (
             Array.from({ length: pageSize }).map((_, i) => (
-              <Card key={i}>
-                <CardContent className="p-4">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <Skeleton className="w-16 h-5" />
-                      <Skeleton className="w-6 h-6" />
-                    </div>
-                    <Skeleton className="w-32 h-4" />
-                    <div className="flex gap-2">
-                      <Skeleton className="w-16 h-5" />
-                      <Skeleton className="w-16 h-5" />
-                    </div>
+              <div key={i} className="bg-background p-3.5">
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <Skeleton className="w-16 h-4 rounded-none" />
+                    <Skeleton className="w-6 h-6 rounded-none" />
                   </div>
-                </CardContent>
-              </Card>
+                  <Skeleton className="w-32 h-3.5 rounded-none" />
+                  <div className="flex gap-1.5">
+                    <Skeleton className="w-16 h-5 rounded-none" />
+                    <Skeleton className="w-16 h-5 rounded-none" />
+                  </div>
+                </div>
+              </div>
             ))
           ) : assets.length > 0 ? (
             assets.map(asset => (
@@ -207,26 +198,31 @@ export const AssetTable: React.FC<{ refetchTrigger?: number }> = ({
               />
             ))
           ) : (
-            <div className="flex flex-col items-center justify-center py-12 text-center col-span-full">
-              <div className="flex items-center justify-center w-16 h-16 mb-4 rounded-full bg-muted/50">
-                <TrendingUp className="w-8 h-8 text-muted-foreground/50" />
+            <div className="flex flex-col items-center justify-center py-12 text-center bg-background col-span-full">
+              <div className="flex items-center justify-center w-12 h-12 mb-3 border border-border/80 rounded-none bg-background">
+                <TrendingUp className="w-5 h-5 text-muted-foreground" />
               </div>
-              <p className="text-sm font-medium text-muted-foreground">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-foreground">
                 No assets found
               </p>
-              <p className="mt-1 text-xs text-muted-foreground/70">
+              <p className="mt-1 text-[11px] text-muted-foreground">
                 Try adjusting your search or filters
               </p>
             </div>
           )}
         </div>
       ) : (
-        <div className="border rounded-lg overflow-x-auto">
+        <div
+          role="region"
+          tabIndex={0}
+          aria-label="Instruments table"
+          className="border border-border/80 rounded-none bg-background overflow-x-auto"
+        >
           <Table className="min-w-[800px]">
             <TableHeader>
-              <TableRow className="bg-muted/50">
+              <TableRow className="bg-background border-b border-border/80 hover:bg-transparent">
                 <SortableHeader
-                  className={`${headerCellClass} font-medium w-[100px]`}
+                  className={`${headerCellClass} w-[100px]`}
                   field="symbol"
                   sortField={sortField}
                   sortDirection={sortDirection}
@@ -235,7 +231,7 @@ export const AssetTable: React.FC<{ refetchTrigger?: number }> = ({
                   Symbol
                 </SortableHeader>
                 <SortableHeader
-                  className={`${headerCellClass} font-medium w-[250px]`}
+                  className={`${headerCellClass} w-[250px]`}
                   field="name"
                   sortField={sortField}
                   sortDirection={sortDirection}
@@ -244,7 +240,7 @@ export const AssetTable: React.FC<{ refetchTrigger?: number }> = ({
                   Name
                 </SortableHeader>
                 <SortableHeader
-                  className={`${headerCellClass} font-medium w-[120px]`}
+                  className={`${headerCellClass} w-[120px]`}
                   field="asset_class"
                   sortField={sortField}
                   sortDirection={sortDirection}
@@ -253,7 +249,7 @@ export const AssetTable: React.FC<{ refetchTrigger?: number }> = ({
                   Class
                 </SortableHeader>
                 <SortableHeader
-                  className={`${headerCellClass} font-medium w-[100px]`}
+                  className={`${headerCellClass} w-[100px]`}
                   field="exchange"
                   sortField={sortField}
                   sortDirection={sortDirection}
@@ -262,12 +258,12 @@ export const AssetTable: React.FC<{ refetchTrigger?: number }> = ({
                   Exchange
                 </SortableHeader>
                 <TableHead
-                  className={`${headerCellClass} font-medium w-[140px]`}
+                  className={`${headerCellClass} h-auto font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground w-[140px]`}
                 >
                   Attrs
                 </TableHead>
                 <SortableHeader
-                  className={`${headerCellClass} font-medium w-[120px]`}
+                  className={`${headerCellClass} w-[120px]`}
                   field="tradable"
                   sortField={sortField}
                   sortDirection={sortDirection}
@@ -276,7 +272,7 @@ export const AssetTable: React.FC<{ refetchTrigger?: number }> = ({
                   Status
                 </SortableHeader>
                 <TableHead
-                  className={`${headerCellClass} font-medium w-[80px]`}
+                  className={`${headerCellClass} h-auto font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground w-[80px]`}
                 >
                   Actions
                 </TableHead>
@@ -285,33 +281,33 @@ export const AssetTable: React.FC<{ refetchTrigger?: number }> = ({
             <TableBody>
               {isLoading ? (
                 Array.from({ length: pageSize }).map((_, i) => (
-                  <TableRow key={i} className={isCompact ? 'h-12' : 'h-16'}>
+                  <TableRow
+                    key={i}
+                    className={`border-b border-border/60 ${isCompact ? 'h-10' : 'h-11'}`}
+                  >
                     <TableCell className={bodyCellClass}>
-                      <div className="flex items-center gap-3">
-                        <Skeleton className="w-8 h-8 rounded" />
-                        <Skeleton className="w-16 h-4" />
-                      </div>
+                      <Skeleton className="w-16 h-4 rounded-none" />
                     </TableCell>
                     <TableCell className={bodyCellClass}>
-                      <Skeleton className="w-32 h-4" />
+                      <Skeleton className="w-36 h-4 rounded-none" />
                     </TableCell>
                     <TableCell className={bodyCellClass}>
-                      <Skeleton className="w-20 h-6 rounded-full" />
+                      <Skeleton className="w-20 h-5 rounded-none" />
                     </TableCell>
                     <TableCell className={bodyCellClass}>
-                      <Skeleton className="w-16 h-4" />
+                      <Skeleton className="w-14 h-4 rounded-none" />
                     </TableCell>
                     <TableCell className={bodyCellClass}>
                       <div className="flex gap-1">
-                        <Skeleton className="w-4 h-4" />
-                        <Skeleton className="w-4 h-4" />
+                        <Skeleton className="w-5 h-5 rounded-none" />
+                        <Skeleton className="w-5 h-5 rounded-none" />
                       </div>
                     </TableCell>
                     <TableCell className={bodyCellClass}>
-                      <Skeleton className="w-12 h-5 rounded-full" />
+                      <Skeleton className="w-14 h-5 rounded-none" />
                     </TableCell>
                     <TableCell className={bodyCellClass}>
-                      <Skeleton className="w-16 h-8 rounded" />
+                      <Skeleton className="w-14 h-6 rounded-none" />
                     </TableCell>
                   </TableRow>
                 ))
@@ -319,15 +315,17 @@ export const AssetTable: React.FC<{ refetchTrigger?: number }> = ({
                 assets.map(asset => (
                   <TableRow
                     key={asset.id}
-                    className="cursor-pointer hover:bg-muted/50 transition-colors"
+                    className="border-b border-border/60 cursor-pointer hover:bg-muted/30 transition-colors"
                     onClick={() => navigate(`/instruments/${asset.id}`)}
                   >
                     <TableCell
-                      className={`${bodyCellClass} font-medium font-mono text-primary`}
+                      className={`${bodyCellClass} text-[11px] font-bold font-mono tabular-nums text-foreground`}
                     >
                       {asset.symbol}
                     </TableCell>
-                    <TableCell className={`${bodyCellClass} max-w-[250px]`}>
+                    <TableCell
+                      className={`${bodyCellClass} text-[11px] max-w-[250px]`}
+                    >
                       <div
                         className="truncate font-medium text-foreground/90"
                         title={asset.name}
@@ -335,32 +333,29 @@ export const AssetTable: React.FC<{ refetchTrigger?: number }> = ({
                         {asset.name}
                       </div>
                     </TableCell>
-                    <TableCell className={bodyCellClass}>
-                      <Badge
-                        variant="secondary"
-                        className={`text-xs whitespace-nowrap ${getAssetClassColor(asset.asset_class)}`}
-                      >
+                    <TableCell className={`${bodyCellClass} text-[11px]`}>
+                      <span className="inline-flex items-center border border-border/80 rounded-none bg-background px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider whitespace-nowrap text-muted-foreground">
                         {asset.asset_class.replace('_', ' ')}
-                      </Badge>
+                      </span>
                     </TableCell>
                     <TableCell
-                      className={`${bodyCellClass} text-muted-foreground text-xs uppercase`}
+                      className={`${bodyCellClass} font-mono text-[11px] text-muted-foreground uppercase`}
                     >
                       {asset.exchange}
                     </TableCell>
-                    <TableCell className={bodyCellClass}>
-                      <div className="flex gap-1.5 flex-wrap">
+                    <TableCell className={`${bodyCellClass} text-[11px]`}>
+                      <div className="flex gap-1 flex-wrap">
                         {asset.marginable && (
                           <TooltipProvider>
                             <Tooltip>
                               <TooltipTrigger asChild>
-                                <div
-                                  className={`flex items-center justify-center w-5 h-5 rounded-sm border ${assetAttrBadge.marginable} text-[10px] font-bold cursor-help`}
-                                >
+                                <div className="flex items-center justify-center w-5 h-5 rounded-none border border-amber-600/40 dark:border-amber-400/40 bg-background font-mono text-[10px] font-bold text-amber-600 dark:text-amber-400 cursor-help">
                                   M
                                 </div>
                               </TooltipTrigger>
-                              <TooltipContent>Marginable</TooltipContent>
+                              <TooltipContent className="rounded-none border-border/80 bg-background text-foreground shadow-none font-mono text-[10px] uppercase">
+                                Marginable
+                              </TooltipContent>
                             </Tooltip>
                           </TooltipProvider>
                         )}
@@ -368,13 +363,13 @@ export const AssetTable: React.FC<{ refetchTrigger?: number }> = ({
                           <TooltipProvider>
                             <Tooltip>
                               <TooltipTrigger asChild>
-                                <div
-                                  className={`flex items-center justify-center w-5 h-5 rounded-sm border ${assetAttrBadge.shortable} text-[10px] font-bold cursor-help`}
-                                >
+                                <div className="flex items-center justify-center w-5 h-5 rounded-none border border-cyan-600/40 dark:border-cyan-400/40 bg-background font-mono text-[10px] font-bold text-cyan-600 dark:text-cyan-400 cursor-help">
                                   S
                                 </div>
                               </TooltipTrigger>
-                              <TooltipContent>Shortable</TooltipContent>
+                              <TooltipContent className="rounded-none border-border/80 bg-background text-foreground shadow-none font-mono text-[10px] uppercase">
+                                Shortable
+                              </TooltipContent>
                             </Tooltip>
                           </TooltipProvider>
                         )}
@@ -382,68 +377,74 @@ export const AssetTable: React.FC<{ refetchTrigger?: number }> = ({
                           <TooltipProvider>
                             <Tooltip>
                               <TooltipTrigger asChild>
-                                <div
-                                  className={`flex items-center justify-center w-5 h-5 rounded-sm border ${assetAttrBadge.fractionable} text-[10px] font-bold cursor-help`}
-                                >
+                                <div className="flex items-center justify-center w-5 h-5 rounded-none border border-emerald-600/40 dark:border-emerald-400/40 bg-background font-mono text-[10px] font-bold text-emerald-600 dark:text-emerald-400 cursor-help">
                                   F
                                 </div>
                               </TooltipTrigger>
-                              <TooltipContent>Fractionable</TooltipContent>
+                              <TooltipContent className="rounded-none border-border/80 bg-background text-foreground shadow-none font-mono text-[10px] uppercase">
+                                Fractionable
+                              </TooltipContent>
                             </Tooltip>
                           </TooltipProvider>
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className={bodyCellClass}>
-                      <Badge
-                        variant="outline"
-                        className={`text-xs whitespace-nowrap ${getStatusBadgeClass(asset.tradable)}`}
+                    <TableCell className={`${bodyCellClass} text-[11px]`}>
+                      <span
+                        className={`inline-flex items-center border rounded-none bg-background px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap ${
+                          asset.tradable
+                            ? 'border-emerald-600/40 text-emerald-600 dark:border-emerald-400/40 dark:text-emerald-400'
+                            : 'border-rose-600/40 text-rose-600 dark:border-rose-400/40 dark:text-rose-400'
+                        }`}
                       >
                         {asset.tradable ? 'Active' : 'Halted'}
-                      </Badge>
+                      </span>
                     </TableCell>
-                    <TableCell className={bodyCellClass}>
-                      <div className="flex items-center gap-1">
+                    <TableCell className={`${bodyCellClass} text-[11px]`}>
+                      <div className="flex items-center gap-0.5">
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label={`Add ${asset.symbol} to watchlist`}
                           onClick={e => handleAddToWatchlist(asset, e)}
-                          className="w-8 h-8 hover:text-primary"
+                          className="w-7 h-7 rounded-none text-muted-foreground hover:bg-muted/40 hover:text-foreground"
                         >
-                          <Heart className="w-4 h-4" />
+                          <Heart className="w-3.5 h-3.5" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label={`View ${asset.symbol} details`}
                           onClick={e => {
                             e.stopPropagation();
                             navigate(`/instruments/${asset.id}`);
                           }}
-                          className="w-8 h-8 hover:text-primary"
+                          className="w-7 h-7 rounded-none text-muted-foreground hover:bg-muted/40 hover:text-foreground"
                         >
-                          <Eye className="w-4 h-4" />
+                          <Eye className="w-3.5 h-3.5" />
                         </Button>
                       </div>
                     </TableCell>
                   </TableRow>
                 ))
               ) : (
-                <TableRow>
+                <TableRow className="hover:bg-transparent">
                   <TableCell colSpan={7}>
-                    <div className="flex flex-col items-center justify-center py-16 text-center">
-                      <div className="flex items-center justify-center w-16 h-16 mb-4 rounded-full bg-muted/50">
-                        <TrendingUp className="w-8 h-8 text-muted-foreground/50" />
+                    <div className="flex flex-col items-center justify-center py-14 text-center">
+                      <div className="flex items-center justify-center w-12 h-12 mb-3 border border-border/80 rounded-none bg-background">
+                        <TrendingUp className="w-5 h-5 text-muted-foreground" />
                       </div>
-                      <p className="text-lg font-medium text-foreground">
+                      <p className="font-mono text-xs font-bold uppercase tracking-wider text-foreground">
                         No assets found
                       </p>
-                      <p className="mt-2 text-sm text-muted-foreground max-w-xs mx-auto">
+                      <p className="mt-1.5 text-[11px] text-muted-foreground max-w-xs mx-auto">
                         We couldn't find any assets matching your filters. Try
                         adjusting your search criteria.
                       </p>
                       <Button
                         variant="outline"
-                        className="mt-6"
+                        size="sm"
+                        className="mt-5 h-8 rounded-none border-border/80 bg-background font-mono text-[11px] uppercase tracking-wider shadow-none hover:bg-muted/40"
                         onClick={() => {
                           dispatch(setQuickFilterText(''));
                           dispatch(setAssetClassFilter(''));
@@ -462,8 +463,8 @@ export const AssetTable: React.FC<{ refetchTrigger?: number }> = ({
       )}
 
       {!isLoading && totalCount > 0 && (
-        <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted-foreground">
+        <div className="flex flex-col gap-3 pt-3 border-t border-border/80 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-mono tabular-nums text-[11px] text-muted-foreground">
             Showing {currentPage * pageSize + 1}-
             {Math.min((currentPage + 1) * pageSize, totalCount)} of{' '}
             {totalCount.toLocaleString()}
@@ -473,14 +474,34 @@ export const AssetTable: React.FC<{ refetchTrigger?: number }> = ({
               value={pageSize.toString()}
               onValueChange={handlePageSizeChange}
             >
-              <SelectTrigger className="w-16 h-8">
+              <SelectTrigger className="w-16 h-7 rounded-none border-border/80 bg-background font-mono tabular-nums text-[11px] shadow-none">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="10">10</SelectItem>
-                <SelectItem value="25">25</SelectItem>
-                <SelectItem value="50">50</SelectItem>
-                <SelectItem value="100">100</SelectItem>
+              <SelectContent className="rounded-none border-border/80 bg-background shadow-none">
+                <SelectItem
+                  value="10"
+                  className="rounded-none font-mono tabular-nums text-[11px]"
+                >
+                  10
+                </SelectItem>
+                <SelectItem
+                  value="25"
+                  className="rounded-none font-mono tabular-nums text-[11px]"
+                >
+                  25
+                </SelectItem>
+                <SelectItem
+                  value="50"
+                  className="rounded-none font-mono tabular-nums text-[11px]"
+                >
+                  50
+                </SelectItem>
+                <SelectItem
+                  value="100"
+                  className="rounded-none font-mono tabular-nums text-[11px]"
+                >
+                  100
+                </SelectItem>
               </SelectContent>
             </Select>
 
@@ -488,23 +509,25 @@ export const AssetTable: React.FC<{ refetchTrigger?: number }> = ({
               <Button
                 variant="outline"
                 size="sm"
+                aria-label="Previous page"
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={currentPage === 0}
-                className="h-8 px-2"
+                className="h-7 px-2 rounded-none border-border/80 bg-background shadow-none hover:bg-muted/40"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-3.5 h-3.5" />
               </Button>
-              <span className="px-2 text-sm">
+              <span className="px-2 font-mono tabular-nums text-[11px] text-foreground">
                 {currentPage + 1} / {totalPages}
               </span>
               <Button
                 variant="outline"
                 size="sm"
+                aria-label="Next page"
                 onClick={() => handlePageChange(currentPage + 1)}
                 disabled={currentPage >= totalPages - 1}
-                className="h-8 px-2"
+                className="h-7 px-2 rounded-none border-border/80 bg-background shadow-none hover:bg-muted/40"
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-3.5 h-3.5" />
               </Button>
             </div>
           </div>

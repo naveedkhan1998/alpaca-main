@@ -184,10 +184,10 @@ export const AssetsPage: React.FC = () => {
             size="sm"
             onClick={handleSyncAssets}
             disabled={isSyncing || syncStatus?.is_syncing}
-            className="h-7 text-[12px] px-2.5"
+            className="h-7 rounded-none border-border/80 bg-background px-2.5 font-mono text-[11px] uppercase tracking-wider shadow-none hover:bg-muted/40"
           >
             <RefreshCcw
-              className={`w-3 h-3 ${isSyncing || syncStatus?.is_syncing ? 'animate-spin' : ''}`}
+              className={`w-3 h-3 ${isSyncing || syncStatus?.is_syncing ? 'animate-spin text-cyan-600 dark:text-cyan-400' : ''}`}
             />
             <span className="hidden ml-1.5 sm:inline">
               {isSyncing || syncStatus?.is_syncing ? 'Syncing...' : 'Sync'}
@@ -198,18 +198,24 @@ export const AssetsPage: React.FC = () => {
     >
       {/* Sync Status */}
       {(syncStatus?.needs_sync || syncStatus?.is_syncing) && (
-        <div className="flex items-center gap-2 px-2.5 py-1.5 mb-3 text-[11px] border rounded bg-muted/30 border-border/50">
+        <div
+          className={`mb-4 flex items-center gap-2 border rounded-none bg-background px-3 py-2 font-mono text-[11px] ${
+            syncStatus.is_syncing
+              ? 'border-cyan-600/40 dark:border-cyan-400/40'
+              : 'border-amber-600/40 dark:border-amber-400/40'
+          }`}
+        >
           {syncStatus.is_syncing ? (
             <>
-              <RefreshCcw className="w-3 h-3 animate-spin text-primary/60" />
-              <span className="font-mono text-muted-foreground">
+              <RefreshCcw className="w-3 h-3 animate-spin text-cyan-600 dark:text-cyan-400" />
+              <span className="text-cyan-600 dark:text-cyan-400">
                 Syncing assets...
               </span>
             </>
           ) : (
             <>
-              <AlertTriangle className="w-3 h-3 text-muted-foreground" />
-              <span className="text-muted-foreground">
+              <AlertTriangle className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+              <span className="text-amber-600 dark:text-amber-400">
                 {syncStatus.total_assets === 0
                   ? 'No assets found. Click Sync to fetch data.'
                   : 'Asset data may be outdated.'}
@@ -220,7 +226,7 @@ export const AssetsPage: React.FC = () => {
       )}
 
       <PageContent>
-        <div className="space-y-6">
+        <div className="space-y-4">
           <AssetTable refetchTrigger={refetchTrigger} />
         </div>
       </PageContent>

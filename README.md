@@ -14,7 +14,7 @@ A full-stack, open-source starter for market dashboards, research tools, and tra
 
 </div>
 
-![Alpaca Main chart with candlesticks, volume, moving averages, and historical replay controls](frontend/public/alpaca-main-hero-dark.png)
+![Alpaca Main chart with candlesticks, volume, moving averages, and historical replay controls](frontend/public/alpaca-main-graph-dark.png)
 
 You have an idea for a market screener, a research dashboard, or a trading workflow. Before you can build it, you need authentication, watchlists, historical data, streaming, candle storage, background jobs, and a UI.
 

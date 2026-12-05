@@ -81,30 +81,33 @@ const ReplayControls: React.FC<ReplayControlsProps> = ({
 
   const disableReplayControls = totalSteps <= 1;
 
-  // Inline variant - compact horizontal bar for desktop (shown below toolbar)
+  // Inline variant - crisp amber hairline replay ribbon for desktop
   if (variant === 'inline') {
     return (
-      <div
-        className={cn(
-          'flex items-center gap-2 px-4 py-2 bg-background border-b border-border/40',
-          className
-        )}
-      >
-        {/* Replay indicator */}
-        <div className="flex items-center gap-2 mr-2">
-          <div className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex w-full h-full rounded-full opacity-75 animate-ping bg-primary"></span>
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
+      <TooltipProvider delayDuration={200}>
+        <div
+          className={cn(
+            'flex items-center h-8 gap-2 px-3 bg-amber-500/5 border-b border-amber-500/30 transition-colors',
+            className
+          )}
+        >
+          {/* Replay status indicator */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span
+              className={cn(
+                'w-1.5 h-1.5 rounded-full bg-amber-500',
+                playing && 'animate-ping'
+              )}
+              aria-hidden="true"
+            />
+            <span className="hidden text-[10px] font-mono uppercase tracking-wider font-bold text-amber-600 dark:text-amber-400 sm:inline">
+              Replay Mode
+            </span>
           </div>
-          <span className="text-xs font-semibold text-foreground">
-            Replay Mode
-          </span>
-        </div>
 
-        <div className="w-px h-4 mx-1 bg-border/50" />
+          <div className="w-px h-3.5 bg-amber-500/25 shrink-0" />
 
-        {/* Play/Pause */}
-        <TooltipProvider delayDuration={300}>
+          {/* Play/Pause */}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -113,27 +116,28 @@ const ReplayControls: React.FC<ReplayControlsProps> = ({
                 onClick={onPlayPause}
                 disabled={disableReplayControls}
                 className={cn(
-                  'rounded-full h-8 w-8 transition-all',
+                  'rounded-none h-6 w-6 transition-colors shrink-0 shadow-none',
                   playing
-                    ? 'shadow-md'
-                    : 'hover:bg-primary/10 hover:text-primary'
+                    ? 'bg-amber-500 text-amber-950 hover:bg-amber-400 font-bold'
+                    : 'hover:bg-amber-500/15 text-amber-600 dark:text-amber-400'
                 )}
               >
                 {playing ? (
-                  <Pause className="w-4 h-4 fill-current" />
+                  <Pause className="w-3.5 h-3.5 fill-current" />
                 ) : (
-                  <Play className="w-4 h-4 fill-current ml-0.5" />
+                  <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                 )}
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="bottom" className="text-xs">
+            <TooltipContent
+              side="bottom"
+              className="rounded-none text-[10px] font-mono uppercase tracking-wider"
+            >
               {playing ? 'Pause' : 'Play'} (Space)
             </TooltipContent>
           </Tooltip>
-        </TooltipProvider>
 
-        {/* Restart */}
-        <TooltipProvider delayDuration={300}>
+          {/* Restart */}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -141,23 +145,24 @@ const ReplayControls: React.FC<ReplayControlsProps> = ({
                 variant="ghost"
                 onClick={onRestart}
                 disabled={disableReplayControls}
-                className="w-8 h-8 rounded-full hover:text-primary"
+                className="w-6 h-6 rounded-none text-muted-foreground hover:text-foreground hover:bg-amber-500/15 shrink-0"
               >
-                <RotateCcw className="w-4 h-4" />
+                <RotateCcw className="w-3.5 h-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="bottom" className="text-xs">
+            <TooltipContent
+              side="bottom"
+              className="rounded-none text-[10px] font-mono uppercase tracking-wider"
+            >
               Restart (R)
             </TooltipContent>
           </Tooltip>
-        </TooltipProvider>
 
-        <div className="w-px h-4 mx-1 bg-border/50" />
+          <div className="w-px h-3.5 bg-amber-500/25 shrink-0" />
 
-        {/* Step Navigation */}
-        <div className="flex items-center gap-0.5">
-          {/* Back 10 steps */}
-          <TooltipProvider delayDuration={300}>
+          {/* Step Navigation */}
+          <div className="flex items-center gap-0.5 shrink-0">
+            {/* Back 10 steps */}
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -165,19 +170,20 @@ const ReplayControls: React.FC<ReplayControlsProps> = ({
                   variant="ghost"
                   onClick={() => onSeek(Math.max(1, sliderValue - 10))}
                   disabled={disableReplayControls || sliderValue <= 1}
-                  className="w-8 h-8 hover:text-primary"
+                  className="w-6 h-6 rounded-none text-muted-foreground hover:text-foreground hover:bg-amber-500/15"
                 >
-                  <ChevronsLeft className="w-4 h-4" />
+                  <ChevronsLeft className="w-3.5 h-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent side="bottom" className="text-xs">
+              <TooltipContent
+                side="bottom"
+                className="rounded-none text-[10px] font-mono uppercase tracking-wider"
+              >
                 Back 10 steps
               </TooltipContent>
             </Tooltip>
-          </TooltipProvider>
 
-          {/* Back 1 step */}
-          <TooltipProvider delayDuration={300}>
+            {/* Back 1 step */}
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -185,19 +191,20 @@ const ReplayControls: React.FC<ReplayControlsProps> = ({
                   variant="ghost"
                   onClick={() => onSeek(Math.max(1, sliderValue - 1))}
                   disabled={disableReplayControls || sliderValue <= 1}
-                  className="w-8 h-8 hover:text-primary"
+                  className="w-6 h-6 rounded-none text-muted-foreground hover:text-foreground hover:bg-amber-500/15"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronLeft className="w-3.5 h-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent side="bottom" className="text-xs">
+              <TooltipContent
+                side="bottom"
+                className="rounded-none text-[10px] font-mono uppercase tracking-wider"
+              >
                 Back 1 step (←)
               </TooltipContent>
             </Tooltip>
-          </TooltipProvider>
 
-          {/* Forward 1 step */}
-          <TooltipProvider delayDuration={300}>
+            {/* Forward 1 step */}
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -205,19 +212,20 @@ const ReplayControls: React.FC<ReplayControlsProps> = ({
                   variant="ghost"
                   onClick={() => onSeek(Math.min(totalSteps, sliderValue + 1))}
                   disabled={disableReplayControls || sliderValue >= totalSteps}
-                  className="w-8 h-8 hover:text-primary"
+                  className="w-6 h-6 rounded-none text-muted-foreground hover:text-foreground hover:bg-amber-500/15"
                 >
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-3.5 h-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent side="bottom" className="text-xs">
+              <TooltipContent
+                side="bottom"
+                className="rounded-none text-[10px] font-mono uppercase tracking-wider"
+              >
                 Forward 1 step (→)
               </TooltipContent>
             </Tooltip>
-          </TooltipProvider>
 
-          {/* Forward 10 steps */}
-          <TooltipProvider delayDuration={300}>
+            {/* Forward 10 steps */}
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -225,141 +233,156 @@ const ReplayControls: React.FC<ReplayControlsProps> = ({
                   variant="ghost"
                   onClick={() => onSeek(Math.min(totalSteps, sliderValue + 10))}
                   disabled={disableReplayControls || sliderValue >= totalSteps}
-                  className="w-8 h-8 hover:text-primary"
+                  className="w-6 h-6 rounded-none text-muted-foreground hover:text-foreground hover:bg-amber-500/15"
                 >
-                  <ChevronsRight className="w-4 h-4" />
+                  <ChevronsRight className="w-3.5 h-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent side="bottom" className="text-xs">
+              <TooltipContent
+                side="bottom"
+                className="rounded-none text-[10px] font-mono uppercase tracking-wider"
+              >
                 Forward 10 steps
               </TooltipContent>
             </Tooltip>
-          </TooltipProvider>
-        </div>
+          </div>
 
-        <div className="w-px h-4 mx-1 bg-border/50" />
+          <div className="w-px h-3.5 bg-amber-500/25 shrink-0" />
 
-        {/* Progress Slider */}
-        <div className="flex items-center gap-3 flex-1 min-w-[100px] max-w-[400px]">
-          <span className="text-xs font-mono text-muted-foreground min-w-[2.5rem] text-right tabular-nums">
-            {sliderValue}
-          </span>
-          <Slider
-            min={1}
-            max={Math.max(totalSteps, 1)}
-            step={1}
-            value={sliderValue > 0 ? [sliderValue] : [1]}
-            onValueChange={values => onSeek(values[0])}
-            disabled={disableReplayControls}
-            className="flex-1 cursor-pointer"
-          />
-          <span className="text-xs font-mono text-muted-foreground min-w-[2.5rem] tabular-nums">
-            {totalSteps}
-          </span>
-        </div>
-
-        {/* Speed Dropdown */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              size="sm"
-              variant="outline"
+          {/* Progress Slider */}
+          <div className="flex items-center gap-2.5 flex-1 min-w-[100px] max-w-[380px]">
+            <span className="text-[10.5px] font-mono text-muted-foreground min-w-[2.25rem] text-right tabular-nums">
+              {sliderValue}
+            </span>
+            <Slider
+              min={1}
+              max={Math.max(totalSteps, 1)}
+              step={1}
+              value={sliderValue > 0 ? [sliderValue] : [1]}
+              onValueChange={values => onSeek(values[0])}
               disabled={disableReplayControls}
-              className="h-7 px-2 text-xs font-mono min-w-[44px] ml-2"
-            >
-              {formatSpeedLabel(speed)}
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="center" className="min-w-[80px]">
-            {SPEED_PRESETS.map(preset => (
-              <DropdownMenuItem
-                key={preset}
-                onClick={() => onSpeedChange(preset)}
-                className={cn(
-                  'justify-center font-mono text-xs',
-                  speed === preset && 'bg-accent'
-                )}
-              >
-                {formatSpeedLabel(preset)}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+              className="flex-1 cursor-pointer"
+            />
+            <span className="text-[10.5px] font-mono text-muted-foreground min-w-[2.25rem] tabular-nums">
+              {totalSteps}
+            </span>
+          </div>
 
-        {/* Animate Toggle */}
-        {onAnimateToggle && (
-          <TooltipProvider delayDuration={300}>
+          {currentLabel && (
+            <span className="hidden xl:inline text-[10px] font-mono tabular-nums text-muted-foreground shrink-0">
+              {currentLabel}
+            </span>
+          )}
+
+          {/* Speed Dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={disableReplayControls}
+                className="h-6 px-2 rounded-none border-amber-500/30 bg-transparent text-[10.5px] font-mono font-bold tabular-nums min-w-[40px] shadow-none hover:bg-amber-500/15"
+              >
+                {formatSpeedLabel(speed)}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="center"
+              className="min-w-[76px] rounded-none border-border bg-background shadow-none"
+            >
+              {SPEED_PRESETS.map(preset => (
+                <DropdownMenuItem
+                  key={preset}
+                  onClick={() => onSpeedChange(preset)}
+                  className={cn(
+                    'justify-center rounded-none font-mono text-xs tabular-nums',
+                    speed === preset && 'bg-muted font-bold'
+                  )}
+                >
+                  {formatSpeedLabel(preset)}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Animate Toggle */}
+          {onAnimateToggle && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <div className="flex items-center gap-2 ml-2">
+                <div className="flex items-center gap-1.5 ml-1 shrink-0">
                   <Switch
                     checked={animate}
                     onCheckedChange={onAnimateToggle}
                     disabled={disableReplayControls}
-                    className="h-4 w-7 data-[state=checked]:bg-primary"
+                    className="h-4 w-7 data-[state=checked]:bg-amber-500"
                   />
-                  <span className="hidden text-xs font-medium lg:inline text-muted-foreground">
+                  <span className="hidden text-[10px] font-mono uppercase tracking-wider lg:inline text-muted-foreground">
                     Animate
                   </span>
                 </div>
               </TooltipTrigger>
-              <TooltipContent side="bottom" className="text-xs">
+              <TooltipContent
+                side="bottom"
+                className="rounded-none text-[10px] font-mono uppercase tracking-wider"
+              >
                 Animate candle formation
               </TooltipContent>
             </Tooltip>
-          </TooltipProvider>
-        )}
+          )}
 
-        {/* Loading indicator */}
-        {isLoadingMore && (
-          <div className="flex items-center gap-1 ml-2">
-            {[0, 1, 2].map(i => (
-              <div
-                key={i}
-                className="w-1 h-1 rounded-full bg-primary animate-bounce"
-                style={{ animationDelay: `${i * 100}ms` }}
-              />
-            ))}
-          </div>
-        )}
+          {/* Loading indicator */}
+          {isLoadingMore && (
+            <div className="flex items-center gap-1 ml-1 shrink-0">
+              {[0, 1, 2].map(i => (
+                <div
+                  key={i}
+                  className="w-1 h-1 rounded-full bg-amber-500 animate-bounce"
+                  style={{ animationDelay: `${i * 100}ms` }}
+                />
+              ))}
+            </div>
+          )}
 
-        {/* Close */}
-        <div className="flex justify-end flex-1">
-          <TooltipProvider delayDuration={300}>
+          {/* Close */}
+          <div className="flex justify-end flex-1">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
                   size="icon"
                   variant="ghost"
                   onClick={() => onToggle(false)}
-                  className="w-8 h-8 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                  className="w-6 h-6 rounded-none text-muted-foreground hover:text-destructive hover:bg-transparent"
+                  aria-label="Exit replay"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-3.5 h-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent side="bottom" className="text-xs">
+              <TooltipContent
+                side="bottom"
+                className="rounded-none text-[10px] font-mono uppercase tracking-wider"
+              >
                 Exit Replay (Esc)
               </TooltipContent>
             </Tooltip>
-          </TooltipProvider>
+          </div>
         </div>
-      </div>
+      </TooltipProvider>
     );
   }
 
-  // Mobile variant - compact fixed bar at bottom of chart (not a modal/drawer)
+  // Mobile variant - flat amber hairline bar at bottom of chart
   if (variant === 'mobile') {
     return (
       <div
         className={cn(
-          'flex flex-col gap-3 p-4 bg-background border-t border-border shadow-2xl',
+          'flex flex-col gap-2.5 p-3 bg-background border-t border-amber-500/30',
           className
         )}
       >
         {/* Progress Row */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {/* Step counter */}
-          <span className="font-mono text-xs text-muted-foreground tabular-nums min-w-[4rem]">
+          <span className="font-mono text-[11px] text-muted-foreground tabular-nums min-w-[3.5rem]">
             {sliderValue}/{totalSteps}
           </span>
 
@@ -383,19 +406,22 @@ const ReplayControls: React.FC<ReplayControlsProps> = ({
                 size="sm"
                 variant="outline"
                 disabled={disableReplayControls}
-                className="h-8 px-2 text-xs font-mono min-w-[40px]"
+                className="h-7 px-2 rounded-none border-border text-[11px] font-mono font-bold tabular-nums min-w-[40px] shadow-none"
               >
                 {formatSpeedLabel(speed)}
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-[70px]">
+            <DropdownMenuContent
+              align="end"
+              className="min-w-[70px] rounded-none border-border bg-background shadow-none"
+            >
               {SPEED_PRESETS.map(preset => (
                 <DropdownMenuItem
                   key={preset}
                   onClick={() => onSpeedChange(preset)}
                   className={cn(
-                    'justify-center font-mono text-xs',
-                    speed === preset && 'bg-accent'
+                    'justify-center rounded-none font-mono text-xs tabular-nums',
+                    speed === preset && 'bg-muted font-bold'
                   )}
                 >
                   {formatSpeedLabel(preset)}
@@ -414,52 +440,57 @@ const ReplayControls: React.FC<ReplayControlsProps> = ({
               variant="ghost"
               onClick={() => onSeek(Math.max(1, sliderValue - 10))}
               disabled={disableReplayControls || sliderValue <= 1}
-              className="w-10 h-10"
+              className="w-9 h-9 rounded-none"
             >
-              <ChevronsLeft className="w-5 h-5" />
+              <ChevronsLeft className="w-4 h-4" />
             </Button>
             <Button
               size="icon"
               variant="ghost"
               onClick={() => onSeek(Math.max(1, sliderValue - 1))}
               disabled={disableReplayControls || sliderValue <= 1}
-              className="w-10 h-10"
+              className="w-9 h-9 rounded-none"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-4 h-4" />
             </Button>
           </div>
 
           {/* Center: Play/Pause & Restart */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <Button
               size="icon"
               variant="ghost"
               onClick={onRestart}
               disabled={disableReplayControls}
-              className="w-10 h-10 text-muted-foreground hover:text-foreground"
+              className="w-9 h-9 rounded-none text-muted-foreground hover:text-foreground"
             >
-              <RotateCcw className="w-5 h-5" />
+              <RotateCcw className="w-4 h-4" />
             </Button>
             <Button
               size="icon"
               variant={playing ? 'default' : 'secondary'}
               onClick={onPlayPause}
               disabled={disableReplayControls}
-              className="w-12 h-12 rounded-full shadow-lg"
+              className={cn(
+                'w-10 h-10 rounded-none border border-amber-500/40 shadow-none',
+                playing
+                  ? 'bg-amber-500 text-amber-950 hover:bg-amber-400'
+                  : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20'
+              )}
             >
               {playing ? (
-                <Pause className="w-6 h-6 fill-current" />
+                <Pause className="w-5 h-5 fill-current" />
               ) : (
-                <Play className="w-6 h-6 fill-current ml-0.5" />
+                <Play className="w-5 h-5 fill-current ml-0.5" />
               )}
             </Button>
             {isLoadingMore ? (
-              <div className="flex items-center justify-center w-10 h-10">
+              <div className="flex items-center justify-center w-9 h-9">
                 <div className="flex gap-0.5">
                   {[0, 1, 2].map(i => (
                     <div
                       key={i}
-                      className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce"
+                      className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-bounce"
                       style={{ animationDelay: `${i * 100}ms` }}
                     />
                   ))}
@@ -470,9 +501,9 @@ const ReplayControls: React.FC<ReplayControlsProps> = ({
                 size="icon"
                 variant="ghost"
                 onClick={() => onToggle(false)}
-                className="w-10 h-10 text-muted-foreground hover:text-destructive"
+                className="w-9 h-9 rounded-none text-muted-foreground hover:text-destructive"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </Button>
             )}
           </div>
@@ -484,18 +515,18 @@ const ReplayControls: React.FC<ReplayControlsProps> = ({
               variant="ghost"
               onClick={() => onSeek(Math.min(totalSteps, sliderValue + 1))}
               disabled={disableReplayControls || sliderValue >= totalSteps}
-              className="w-10 h-10"
+              className="w-9 h-9 rounded-none"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-4 h-4" />
             </Button>
             <Button
               size="icon"
               variant="ghost"
               onClick={() => onSeek(Math.min(totalSteps, sliderValue + 10))}
               disabled={disableReplayControls || sliderValue >= totalSteps}
-              className="w-10 h-10"
+              className="w-9 h-9 rounded-none"
             >
-              <ChevronsRight className="w-5 h-5" />
+              <ChevronsRight className="w-4 h-4" />
             </Button>
           </div>
         </div>
@@ -505,7 +536,12 @@ const ReplayControls: React.FC<ReplayControlsProps> = ({
 
   // Popover variant - for desktop header dropdown
   return (
-    <div className={cn('p-4 space-y-4 min-w-[280px]', className)}>
+    <div
+      className={cn(
+        'p-3.5 space-y-3.5 min-w-[280px] bg-background rounded-none',
+        className
+      )}
+    >
       {/* Header with Toggle */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -514,10 +550,12 @@ const ReplayControls: React.FC<ReplayControlsProps> = ({
             onCheckedChange={onToggle}
             aria-label="Toggle candle replay"
           />
-          <span className="text-sm font-medium">Replay Mode</span>
+          <span className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
+            Replay Mode
+          </span>
         </div>
         {enabled && (
-          <span className="px-2 py-1 font-mono text-xs rounded text-muted-foreground tabular-nums bg-muted">
+          <span className="px-1.5 py-0.5 font-mono text-[11px] rounded-none border border-border/80 text-muted-foreground tabular-nums bg-background">
             {sliderValue}/{totalSteps}
           </span>
         )}
@@ -538,7 +576,7 @@ const ReplayControls: React.FC<ReplayControlsProps> = ({
             />
             {currentLabel && (
               <div className="flex justify-center">
-                <span className="text-[10px] font-mono text-muted-foreground bg-muted/50 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-mono tabular-nums text-muted-foreground border border-border/80 px-2 py-0.5 rounded-none">
                   {currentLabel}
                 </span>
               </div>
@@ -554,30 +592,35 @@ const ReplayControls: React.FC<ReplayControlsProps> = ({
                 variant="ghost"
                 onClick={onRestart}
                 disabled={disableReplayControls}
-                className="w-8 h-8 hover:text-primary"
+                className="w-7 h-7 rounded-none hover:text-foreground"
               >
-                <RotateCcw className="w-4 h-4" />
+                <RotateCcw className="w-3.5 h-3.5" />
               </Button>
               <Button
                 size="icon"
                 variant="ghost"
                 onClick={() => onSeek(Math.max(1, sliderValue - 1))}
                 disabled={disableReplayControls || sliderValue <= 1}
-                className="w-8 h-8"
+                className="w-7 h-7 rounded-none"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-3.5 h-3.5" />
               </Button>
               <Button
                 size="icon"
                 variant={playing ? 'default' : 'secondary'}
                 onClick={onPlayPause}
                 disabled={disableReplayControls}
-                className="rounded-full h-9 w-9"
+                className={cn(
+                  'rounded-none h-8 w-8 border border-amber-500/40 shadow-none',
+                  playing
+                    ? 'bg-amber-500 text-amber-950 hover:bg-amber-400'
+                    : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20'
+                )}
               >
                 {playing ? (
-                  <Pause className="w-4 h-4 fill-current" />
+                  <Pause className="w-3.5 h-3.5 fill-current" />
                 ) : (
-                  <Play className="w-4 h-4 fill-current ml-0.5" />
+                  <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                 )}
               </Button>
               <Button
@@ -585,9 +628,9 @@ const ReplayControls: React.FC<ReplayControlsProps> = ({
                 variant="ghost"
                 onClick={() => onSeek(Math.min(totalSteps, sliderValue + 1))}
                 disabled={disableReplayControls || sliderValue >= totalSteps}
-                className="w-8 h-8"
+                className="w-7 h-7 rounded-none"
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-3.5 h-3.5" />
               </Button>
             </div>
 
@@ -598,19 +641,22 @@ const ReplayControls: React.FC<ReplayControlsProps> = ({
                   size="sm"
                   variant="outline"
                   disabled={disableReplayControls}
-                  className="px-2 font-mono text-xs h-7"
+                  className="px-2 rounded-none border-border font-mono text-xs tabular-nums h-7 shadow-none"
                 >
                   {formatSpeedLabel(speed)}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-[80px]">
+              <DropdownMenuContent
+                align="end"
+                className="min-w-[80px] rounded-none border-border bg-background shadow-none"
+              >
                 {SPEED_PRESETS.map(preset => (
                   <DropdownMenuItem
                     key={preset}
                     onClick={() => onSpeedChange(preset)}
                     className={cn(
-                      'justify-center font-mono text-xs',
-                      speed === preset && 'bg-accent'
+                      'justify-center rounded-none font-mono text-xs tabular-nums',
+                      speed === preset && 'bg-muted font-bold'
                     )}
                   >
                     {formatSpeedLabel(preset)}
@@ -622,27 +668,27 @@ const ReplayControls: React.FC<ReplayControlsProps> = ({
 
           {/* Animate Toggle */}
           {onAnimateToggle && (
-            <div className="flex items-center justify-between pt-3 border-t border-border/50">
-              <span className="text-xs text-muted-foreground">
+            <div className="flex items-center justify-between pt-3 border-t border-border/80">
+              <span className="text-[10.5px] font-mono uppercase tracking-wider text-muted-foreground">
                 Smooth Animation
               </span>
               <Switch
                 checked={animate}
                 onCheckedChange={onAnimateToggle}
                 disabled={disableReplayControls}
-                className="h-4 w-7 data-[state=checked]:bg-primary"
+                className="h-4 w-7 data-[state=checked]:bg-amber-500"
               />
             </div>
           )}
 
           {/* Loading Indicator */}
           {isLoadingMore && (
-            <div className="flex items-center justify-center gap-2 pt-2 text-xs text-muted-foreground">
+            <div className="flex items-center justify-center gap-2 pt-2 text-[10.5px] font-mono uppercase tracking-wider text-muted-foreground">
               <div className="flex gap-1">
                 {[0, 1, 2].map(i => (
                   <div
                     key={i}
-                    className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce"
+                    className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-bounce"
                     style={{ animationDelay: `${i * 150}ms` }}
                   />
                 ))}

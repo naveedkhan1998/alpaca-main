@@ -140,12 +140,12 @@ export const AppSidebar: React.FC<React.ComponentProps<typeof Sidebar>> = ({
       : 'G';
 
   const renderNavGroup = (label: string, items: typeof marketNavItems) => (
-    <SidebarGroup className="px-2 py-1.5">
-      <SidebarGroupLabel className="h-6 px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/40">
+    <SidebarGroup key={label} className="px-0 py-1.5">
+      <SidebarGroupLabel className="h-6 px-3 font-mono text-[9.5px] font-bold uppercase tracking-[0.14em] text-muted-foreground/70">
         {label}
       </SidebarGroupLabel>
       <SidebarGroupContent>
-        <SidebarMenu className="gap-0.5">
+        <SidebarMenu className="gap-0">
           {items.map(item => {
             const isActive =
               item.path === '/'
@@ -160,39 +160,40 @@ export const AppSidebar: React.FC<React.ComponentProps<typeof Sidebar>> = ({
                   tooltip={{
                     children: (
                       <div className="flex flex-col gap-0.5">
-                        <span className="font-medium">{item.label}</span>
-                        <span className="text-[11px] text-muted-foreground">
+                        <span className="font-mono text-xs font-bold">
+                          {item.label}
+                        </span>
+                        <span className="font-mono text-[10px] text-muted-foreground">
                           {item.description}
                         </span>
                       </div>
                     ),
                   }}
-                  className="group/nav relative h-9 rounded-md px-2.5 text-[13px] font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-foreground data-[active=true]:font-semibold"
+                  className={`group/nav relative h-8 rounded-none border-l-2 px-3 text-[12px] transition-colors ${
+                    isActive
+                      ? 'border-foreground bg-muted/25 font-bold text-foreground'
+                      : 'border-transparent font-medium text-muted-foreground hover:bg-muted/20 hover:text-foreground'
+                  }`}
                 >
                   <Link
                     to={item.path}
                     aria-current={isActive ? 'page' : undefined}
                     className="flex items-center gap-2.5"
                   >
-                    {/* Active marker: a solid amber tick on the rail edge */}
-                    <span
-                      aria-hidden
-                      className={`absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-primary transition-opacity ${
-                        isActive ? 'opacity-100' : 'opacity-0'
-                      }`}
-                    />
                     <item.icon
-                      className={`h-4 w-4 shrink-0 transition-colors ${
+                      className={`h-3.5 w-3.5 shrink-0 transition-colors ${
                         isActive
-                          ? 'text-primary'
-                          : 'text-sidebar-foreground/55 group-hover/nav:text-sidebar-foreground'
+                          ? 'text-foreground'
+                          : 'text-muted-foreground group-hover/nav:text-foreground'
                       }`}
                     />
-                    <span className="truncate">{item.label}</span>
+                    <span className="truncate font-mono tracking-tight">
+                      {item.label}
+                    </span>
                   </Link>
                 </SidebarMenuButton>
                 {typeof count === 'number' && count > 0 && (
-                  <SidebarMenuBadge className="pointer-events-none h-5 min-w-5 justify-center rounded-full bg-sidebar-accent px-1.5 font-mono text-[10px] text-sidebar-foreground/70 peer-data-[size=default]/menu-button:top-1/2 peer-data-[size=default]/menu-button:-translate-y-1/2 peer-data-[active=true]/menu-button:bg-primary/15 peer-data-[active=true]/menu-button:text-primary">
+                  <SidebarMenuBadge className="pointer-events-none right-2.5 h-4 min-w-4 justify-center rounded-none px-1 font-mono text-[10px] tabular-nums text-muted-foreground peer-data-[size=default]/menu-button:top-1/2 peer-data-[size=default]/menu-button:-translate-y-1/2 peer-data-[active=true]/menu-button:font-bold peer-data-[active=true]/menu-button:text-foreground">
                     {count > 99 ? '99+' : count}
                   </SidebarMenuBadge>
                 )}
@@ -205,26 +206,31 @@ export const AppSidebar: React.FC<React.ComponentProps<typeof Sidebar>> = ({
   );
 
   return (
-    <Sidebar collapsible="icon" variant="sidebar" {...props}>
-      <SidebarHeader className="h-[--topbar-height] justify-center border-b border-sidebar-border px-2">
+    <Sidebar
+      collapsible="icon"
+      variant="sidebar"
+      className="border-r border-border/80 bg-background"
+      {...props}
+    >
+      <SidebarHeader className="h-10 justify-center border-b border-border/80 px-2">
         <div className="flex items-center gap-1">
           <SidebarMenu className="min-w-0 flex-1">
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
                 tooltip="Alpaca Terminal"
-                className="h-9 rounded-md hover:bg-sidebar-accent"
+                className="h-8 rounded-none hover:bg-muted/25"
               >
                 <Link to="/" className="flex items-center gap-2.5">
-                  <span className="brand-mark flex size-6 shrink-0 items-center justify-center rounded font-display text-[13px] font-bold leading-none">
+                  <span className="brand-mark flex size-6 shrink-0 items-center justify-center rounded-none font-mono text-[12px] font-black leading-none">
                     A
                   </span>
                   {!collapsed && (
                     <span className="flex min-w-0 flex-col text-left leading-tight">
-                      <span className="truncate font-display text-[13px] font-bold tracking-tight text-sidebar-foreground">
+                      <span className="truncate font-mono text-[11px] font-black uppercase tracking-wider text-foreground">
                         Alpaca
                       </span>
-                      <span className="truncate font-mono text-[9px] uppercase tracking-[0.18em] text-sidebar-foreground/45">
+                      <span className="truncate font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
                         Terminal
                       </span>
                     </span>
@@ -242,14 +248,17 @@ export const AppSidebar: React.FC<React.ComponentProps<typeof Sidebar>> = ({
                   type="button"
                   onClick={toggleSidebar}
                   aria-label="Collapse sidebar"
-                  className="flex size-7 shrink-0 items-center justify-center rounded-md text-sidebar-foreground/50 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                  className="flex size-7 shrink-0 items-center justify-center rounded-none text-muted-foreground transition-colors hover:bg-muted/30 hover:text-foreground"
                 >
-                  <PanelLeftClose className="h-4 w-4" />
+                  <PanelLeftClose className="h-3.5 w-3.5" />
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="right" className="flex items-center gap-2">
+              <TooltipContent
+                side="right"
+                className="flex items-center gap-2 rounded-none font-mono text-[11px]"
+              >
                 Collapse
-                <kbd className="rounded border border-border bg-muted px-1 font-mono text-[10px]">
+                <kbd className="rounded-none border border-border bg-muted/40 px-1 font-mono text-[10px]">
                   ⌘B
                 </kbd>
               </TooltipContent>
@@ -260,11 +269,11 @@ export const AppSidebar: React.FC<React.ComponentProps<typeof Sidebar>> = ({
 
       <SidebarContent className="py-1">
         {renderNavGroup('Market', marketNavItems)}
-        <SidebarSeparator className="mx-2 bg-sidebar-border" />
+        <SidebarSeparator className="mx-0 bg-border/60" />
         {renderNavGroup('System', systemNavItems)}
       </SidebarContent>
 
-      <SidebarFooter className="gap-1.5 border-t border-sidebar-border p-2">
+      <SidebarFooter className="gap-1 border-t border-border/80 p-2">
         <HealthStatus compact={collapsed} />
 
         {!collapsed && (
@@ -272,7 +281,7 @@ export const AppSidebar: React.FC<React.ComponentProps<typeof Sidebar>> = ({
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
-                className="h-8 rounded-md px-2 text-[11px] text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                className="h-7 rounded-none px-2 text-[10.5px] text-muted-foreground hover:bg-muted/25 hover:text-foreground"
               >
                 <a
                   href="https://github.com/naveedkhan1998/alpaca-main"
@@ -297,72 +306,72 @@ export const AppSidebar: React.FC<React.ComponentProps<typeof Sidebar>> = ({
                 <DropdownMenuTrigger asChild>
                   <SidebarMenuButton
                     size="lg"
-                    className="h-11 rounded-md border border-sidebar-border/80 px-2 hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent"
+                    className="h-10 rounded-none border border-border/80 px-2 hover:bg-muted/25 data-[state=open]:bg-muted/30"
                   >
-                    <Avatar className="size-7 rounded">
-                      <AvatarFallback className="rounded bg-primary text-[10px] font-bold text-primary-foreground">
+                    <Avatar className="size-6 rounded-none border border-border">
+                      <AvatarFallback className="rounded-none bg-foreground font-mono text-[10px] font-black text-background">
                         {userInitials}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex min-w-0 flex-1 flex-col text-left leading-tight">
-                      <span className="truncate text-[12px] font-medium">
+                      <span className="truncate font-mono text-[11px] font-bold text-foreground">
                         {user?.name || 'User'}
                       </span>
-                      <span className="truncate font-mono text-[10px] text-sidebar-foreground/50">
+                      <span className="truncate font-mono text-[10px] text-muted-foreground">
                         {user?.email}
                       </span>
                     </div>
-                    <ChevronsUpDown className="ml-auto size-3.5 shrink-0 text-sidebar-foreground/40" />
+                    <ChevronsUpDown className="ml-auto size-3.5 shrink-0 text-muted-foreground" />
                   </SidebarMenuButton>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
-                  className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-md"
+                  className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-none border border-border bg-background shadow-none"
                   side="top"
                   align="start"
-                  sideOffset={8}
+                  sideOffset={6}
                 >
                   <DropdownMenuLabel className="p-0 font-normal">
-                    <div className="flex items-center gap-2 px-2 py-2 text-left">
-                      <Avatar className="size-7 rounded">
-                        <AvatarFallback className="rounded bg-primary text-[10px] font-bold text-primary-foreground">
+                    <div className="flex items-center gap-2 px-2.5 py-2 text-left">
+                      <Avatar className="size-6 rounded-none border border-border">
+                        <AvatarFallback className="rounded-none bg-foreground font-mono text-[10px] font-black text-background">
                           {userInitials}
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex min-w-0 flex-1 flex-col">
-                        <span className="truncate text-[12px] font-medium">
+                        <span className="truncate font-mono text-[11px] font-bold text-foreground">
                           {user?.name || 'User'}
                         </span>
-                        <span className="truncate font-mono text-[11px] text-muted-foreground">
+                        <span className="truncate font-mono text-[10px] text-muted-foreground">
                           {user?.email}
                         </span>
                       </div>
                     </div>
                   </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
+                  <DropdownMenuSeparator className="bg-border/80" />
                   <DropdownMenuGroup>
-                    <DropdownMenuItem asChild>
+                    <DropdownMenuItem asChild className="rounded-none">
                       <Link
                         to="/profile"
-                        className="flex cursor-pointer items-center gap-2 text-[13px]"
+                        className="flex cursor-pointer items-center gap-2 font-mono text-xs"
                       >
                         <User className="h-3.5 w-3.5" />
                         <span>Profile</span>
                       </Link>
                     </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
+                    <DropdownMenuItem asChild className="rounded-none">
                       <Link
                         to="/accounts"
-                        className="flex cursor-pointer items-center gap-2 text-[13px]"
+                        className="flex cursor-pointer items-center gap-2 font-mono text-xs"
                       >
                         <Settings className="h-3.5 w-3.5" />
                         <span>Accounts</span>
                       </Link>
                     </DropdownMenuItem>
                   </DropdownMenuGroup>
-                  <DropdownMenuSeparator />
+                  <DropdownMenuSeparator className="bg-border/80" />
                   <DropdownMenuItem
                     onClick={signOut}
-                    className="cursor-pointer text-[13px] text-destructive focus:text-destructive"
+                    className="cursor-pointer rounded-none font-mono text-xs text-rose-600 focus:text-rose-600 dark:text-rose-400 dark:focus:text-rose-400"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     <span>Log out</span>
@@ -378,16 +387,16 @@ export const AppSidebar: React.FC<React.ComponentProps<typeof Sidebar>> = ({
                 size="lg"
                 onClick={handleLogin}
                 tooltip="Log in"
-                className="h-11 rounded-md border border-primary/30 bg-primary/5 px-2 hover:bg-primary/10"
+                className="h-10 rounded-none border border-border/80 border-l-2 border-l-amber-500 bg-background px-2 hover:bg-muted/25"
               >
-                <div className="flex size-7 shrink-0 items-center justify-center rounded bg-primary/15">
-                  <LogIn className="h-3.5 w-3.5 text-primary" />
+                <div className="flex size-6 shrink-0 items-center justify-center rounded-none border border-border bg-muted/30">
+                  <LogIn className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col text-left leading-tight">
-                  <span className="truncate text-[12px] font-semibold">
+                  <span className="truncate font-mono text-[11px] font-bold uppercase tracking-wider text-foreground">
                     Guest
                   </span>
-                  <span className="truncate text-[10px] text-sidebar-foreground/55">
+                  <span className="truncate font-mono text-[10px] text-muted-foreground">
                     Log in for full access
                   </span>
                 </div>

@@ -23,7 +23,6 @@ import {
 } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useSearchAssetsOptimizedQuery } from '@/api/assetService';
 import { AddToWatchlistDialog } from '../../features/assets/components/AddToWatchlistDialog';
@@ -51,63 +50,38 @@ interface AssetSearchProps {
   existingAssetIds?: Set<number>;
 }
 
-const getAssetClassColor = (assetClass: string) => {
-  switch (assetClass) {
-    case 'us_equity':
-      return {
-        badge: 'bg-foreground/[0.06] text-foreground/80 border-foreground/10',
-        gradient: 'from-foreground/40 to-foreground/20',
-      };
-    case 'us_option':
-      return {
-        badge: 'bg-accent/10 text-accent border-accent/25',
-        gradient: 'from-accent to-accent/60',
-      };
-    case 'crypto':
-      return {
-        badge: 'bg-primary/10 text-primary border-primary/25',
-        gradient: 'from-primary to-accent',
-      };
-    default:
-      return {
-        badge: 'bg-muted text-muted-foreground border-border',
-        gradient: 'from-muted-foreground to-muted-foreground',
-      };
-  }
-};
-
 const AssetSearchItem: React.FC<{
   asset: Asset;
   onAddToWatchlist: (asset: Asset) => void;
   actionLabel?: string;
   isAdded?: boolean;
 }> = ({ asset, onAddToWatchlist, actionLabel, isAdded }) => {
-  const config = getAssetClassColor(asset.asset_class);
-
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      className="relative group"
+      exit={{ opacity: 0, y: -6 }}
+      className="group border-b border-border/60 last:border-b-0"
     >
-      <div className="flex items-center justify-between p-3 transition-all rounded-lg cursor-pointer hover:bg-muted/50">
-        <div className="flex-1 min-w-0 space-y-1">
+      <div className="flex items-center justify-between gap-3 px-3 py-2.5 transition-colors hover:bg-muted/25">
+        <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex items-center gap-2">
-            <h4 className="text-sm font-semibold truncate">{asset.symbol}</h4>
-            <Badge variant="secondary" className={`${config.badge} text-xs`}>
-              {asset.asset_class.replace('_', ' ').toUpperCase()}
-            </Badge>
+            <h4 className="truncate font-mono text-xs font-bold tracking-tight text-foreground">
+              {asset.symbol}
+            </h4>
+            <span className="border border-border/80 bg-muted/20 px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-wider text-muted-foreground">
+              {asset.asset_class.replace('_', ' ')}
+            </span>
           </div>
-          <p className="text-xs text-muted-foreground line-clamp-1">
+          <p className="line-clamp-1 font-mono text-[11px] text-muted-foreground">
             {asset.name}
           </p>
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2.5 font-mono text-[10px] text-muted-foreground/80">
             <span>{asset.exchange}</span>
             {asset.tradable && (
-              <Badge variant="outline" className="text-[10px] h-4">
-                Tradable
-              </Badge>
+              <span className="text-emerald-600 dark:text-emerald-400">
+                TRADABLE
+              </span>
             )}
           </div>
         </div>
@@ -120,28 +94,21 @@ const AssetSearchItem: React.FC<{
             e.stopPropagation();
             onAddToWatchlist(asset);
           }}
-          className={`gap-2 transition-colors ${
+          className={`h-7 shrink-0 gap-1.5 rounded-none border px-2.5 font-mono text-[10.5px] uppercase tracking-wider transition-colors ${
             isAdded
-              ? 'opacity-70 cursor-not-allowed'
-              : 'hover:text-primary hover:bg-primary/10'
+              ? 'cursor-not-allowed border-border/60 bg-muted/30 text-muted-foreground opacity-70'
+              : 'border-border/80 text-muted-foreground hover:border-foreground hover:bg-muted/30 hover:text-foreground'
           }`}
         >
           {isAdded ? (
-            <Check className="w-4 h-4" />
+            <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
           ) : (
-            <Heart className="w-4 h-4" />
+            <Heart className="h-3.5 w-3.5" />
           )}
           <span className="hidden sm:inline">
             {isAdded ? 'Added' : actionLabel || 'Add to Watchlist'}
           </span>
         </Button>
-      </div>
-
-      {/* Gradient border on hover */}
-      <div className="absolute inset-0 transition-opacity duration-300 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 -z-10">
-        <div
-          className={`absolute inset-0 bg-gradient-to-r ${config.gradient} opacity-10 rounded-lg`}
-        />
       </div>
     </motion.div>
   );
@@ -217,80 +184,74 @@ export const AssetSearch: React.FC<AssetSearchProps> = ({
   }, [open, onOpenChange, handleClose]);
 
   const content = (
-    <div className="flex flex-col ">
+    <div className="flex flex-col">
       {/* Search Input */}
-      <div className="relative px-4 py-3">
-        <Search className="absolute w-5 h-5 -translate-y-1/2 pointer-events-none left-7 top-1/2 text-muted-foreground" />
+      <div className="relative border-b border-border/80 px-4 py-2.5">
+        <Search className="pointer-events-none absolute left-6 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           type="text"
           placeholder="Search assets by symbol or name..."
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
-          className="h-12 pl-12 text-base border-border/60 focus:border-primary/50"
+          className="h-9 rounded-none border-border/80 bg-background pl-9 pr-9 font-mono text-xs focus-visible:border-foreground focus-visible:ring-0"
           autoFocus
         />
         {searchQuery && (
           <Button
             variant="ghost"
             size="icon"
-            className="absolute w-8 h-8 -translate-y-1/2 right-6 top-1/2"
+            className="absolute right-5 top-1/2 h-7 w-7 -translate-y-1/2 rounded-none text-muted-foreground hover:bg-muted/30 hover:text-foreground"
             onClick={() => setSearchQuery('')}
           >
-            <X className="w-4 h-4" />
+            <X className="h-3.5 w-3.5" />
           </Button>
         )}
       </div>
 
       {/* Results */}
-      <ScrollArea className="flex-1 px-4 max-h-[70dvh]">
-        <div className="pb-4 space-y-1">
+      <ScrollArea className="max-h-[65dvh] flex-1">
+        <div className="pb-2">
           {!searchQuery || searchQuery.length < 2 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <div className="flex items-center justify-center w-16 h-16 mb-4 rounded-full bg-muted/50">
-                <Search className="w-8 h-8 text-muted-foreground/50" />
-              </div>
-              <p className="text-sm font-medium text-muted-foreground">
+              <Search className="mb-3 h-5 w-5 text-muted-foreground/50" />
+              <p className="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Start typing to search assets
               </p>
-              <p className="mt-1 text-xs text-muted-foreground/70">
+              <p className="mt-1 font-mono text-[11px] text-muted-foreground/70">
                 Search by symbol, name, or exchange
               </p>
             </div>
           ) : isLoading || isFetching ? (
             <div className="flex flex-col items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 mb-4 animate-spin text-primary" />
-              <p className="text-sm text-muted-foreground">
+              <Loader2 className="mb-3 h-5 w-5 animate-spin text-foreground" />
+              <p className="font-mono text-xs text-muted-foreground">
                 Searching assets...
               </p>
             </div>
           ) : error ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <div className="flex items-center justify-center w-16 h-16 mb-4 rounded-full bg-destructive/10">
-                <AlertTriangle className="w-8 h-8 text-destructive" />
-              </div>
-              <p className="text-sm font-medium text-foreground">
+              <AlertTriangle className="mb-3 h-5 w-5 text-rose-600 dark:text-rose-400" />
+              <p className="font-mono text-xs font-bold uppercase tracking-wider text-foreground">
                 {errorStatus === 429 ? 'Rate limit reached' : 'Search error'}
               </p>
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-1 font-mono text-[11px] text-muted-foreground">
                 {errorMessage}
               </p>
             </div>
           ) : assets.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <div className="flex items-center justify-center w-16 h-16 mb-4 rounded-full bg-muted/50">
-                <TrendingUp className="w-8 h-8 text-muted-foreground/50" />
-              </div>
-              <p className="text-sm font-medium text-muted-foreground">
+              <TrendingUp className="mb-3 h-5 w-5 text-muted-foreground/50" />
+              <p className="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 No assets found
               </p>
-              <p className="mt-1 text-xs text-muted-foreground/70">
+              <p className="mt-1 font-mono text-[11px] text-muted-foreground/70">
                 Try a different search term
               </p>
             </div>
           ) : (
             <AnimatePresence mode="popLayout">
-              <div className="space-y-1">
-                <p className="px-3 py-2 text-xs font-semibold tracking-wider uppercase text-muted-foreground">
+              <div>
+                <p className="border-b border-border/60 bg-muted/15 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider tabular-nums text-muted-foreground">
                   {assets.length} {assets.length === 1 ? 'Result' : 'Results'}
                 </p>
                 {assets.map(asset => (
@@ -310,17 +271,17 @@ export const AssetSearch: React.FC<AssetSearchProps> = ({
 
       {/* Footer hint */}
       {!isMobile && (
-        <div className="flex items-center justify-center gap-2 px-4 py-3 text-xs border-t text-muted-foreground bg-muted/20">
-          <kbd className="px-2 py-1 font-mono text-[10px] font-semibold rounded bg-muted ring-1 ring-border">
+        <div className="flex items-center justify-center gap-2 border-t border-border/80 bg-background px-4 py-2 font-mono text-[10px] text-muted-foreground">
+          <kbd className="rounded-none border border-border/80 bg-muted/30 px-1.5 py-0.5 font-mono text-[10px] font-bold">
             Ctrl
           </kbd>
           <span>+</span>
-          <kbd className="px-2 py-1 font-mono text-[10px] font-semibold rounded bg-muted ring-1 ring-border">
+          <kbd className="rounded-none border border-border/80 bg-muted/30 px-1.5 py-0.5 font-mono text-[10px] font-bold">
             K
           </kbd>
           <span>to open</span>
-          <span className="mx-2">•</span>
-          <kbd className="px-2 py-1 font-mono text-[10px] font-semibold rounded bg-muted ring-1 ring-border">
+          <span className="mx-1.5">&middot;</span>
+          <kbd className="rounded-none border border-border/80 bg-muted/30 px-1.5 py-0.5 font-mono text-[10px] font-bold">
             ESC
           </kbd>
           <span>to close</span>
@@ -334,10 +295,10 @@ export const AssetSearch: React.FC<AssetSearchProps> = ({
     return (
       <>
         <Dialog open={open} onOpenChange={onOpenChange}>
-          <DialogContent className="max-w-2xl p-0 gap-0 max-h-[85dvh]">
-            <DialogHeader className="px-4 pt-4 pb-0">
-              <DialogTitle className="flex items-center gap-2">
-                <Search className="w-5 h-5" />
+          <DialogContent className="max-h-[85dvh] max-w-2xl gap-0 rounded-none border border-border bg-background p-0 shadow-none">
+            <DialogHeader className="border-b border-border/80 px-4 py-3">
+              <DialogTitle className="flex items-center gap-2 font-mono text-xs font-black uppercase tracking-wider text-foreground">
+                <Search className="h-3.5 w-3.5" />
                 {actionLabel || 'Add Asset to Watchlist'}
               </DialogTitle>
             </DialogHeader>
@@ -358,10 +319,10 @@ export const AssetSearch: React.FC<AssetSearchProps> = ({
   return (
     <>
       <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent className="h-[90dvh] p-0">
-          <DrawerHeader className="px-4 pb-0">
-            <DrawerTitle className="flex items-center gap-2">
-              <Search className="w-5 h-5" />
+        <DrawerContent className="h-[90dvh] rounded-none border-t border-border bg-background p-0">
+          <DrawerHeader className="border-b border-border/80 px-4 py-3 text-left">
+            <DrawerTitle className="flex items-center gap-2 font-mono text-xs font-black uppercase tracking-wider text-foreground">
+              <Search className="h-3.5 w-3.5" />
               {actionLabel || 'Add Asset to Watchlist'}
             </DrawerTitle>
           </DrawerHeader>

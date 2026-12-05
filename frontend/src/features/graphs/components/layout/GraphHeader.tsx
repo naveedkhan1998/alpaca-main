@@ -21,8 +21,6 @@ import {
   Play,
   Pause,
   RotateCw,
-  TrendingUp,
-  TrendingDown,
   BarChart2,
   CandlestickChart,
 } from 'lucide-react';
@@ -97,167 +95,143 @@ const GraphHeader: React.FC<GraphHeaderProps> = ({
   } = replayControls;
 
   // Calculate price change
-  const priceChange =
-    lastPrice !== undefined && previousClose !== undefined
-      ? lastPrice - previousClose
-      : 0;
+  const hasChange = lastPrice !== undefined && previousClose !== undefined;
+  const priceChange = hasChange ? lastPrice - previousClose : 0;
   const priceChangePercent =
-    previousClose && previousClose !== 0
-      ? (priceChange / previousClose) * 100
-      : 0;
+    hasChange && previousClose !== 0 ? (priceChange / previousClose) * 100 : 0;
   const isPositive = priceChange >= 0;
 
+  const handleToggleAutoRefresh = () => {
+    if (!requireAuth('enable live updates')) return;
+    if (isGuest) return;
+    dispatch(setAutoRefresh(!autoRefresh));
+  };
+
   return (
-    <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-30 border-b border-border/80 bg-background transition-colors">
       <Helmet>
         <title>
           {obj?.symbol} {lastPrice ? `$${lastPrice.toFixed(2)}` : ''} - Alpaca
         </title>
       </Helmet>
-      <div className="flex items-center h-14 px-4 gap-4">
-        {/* Left Section - Navigation & Title */}
-        <div className="flex items-center gap-3 min-w-0">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate(-1)}
-            className="w-8 h-8 shrink-0 text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </Button>
+      <TooltipProvider delayDuration={200}>
+        <div className="flex items-center h-11 px-3 gap-3">
+          {/* Left Section - Navigation & Hero Instrument Readout */}
+          <div className="flex items-center flex-1 gap-3 min-w-0">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate(-1)}
+              className="w-7 h-7 rounded-none shrink-0 text-muted-foreground hover:text-foreground hover:bg-transparent transition-colors"
+              aria-label="Go back"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </Button>
 
-          <div className="flex items-center gap-4 min-w-0">
-            <div className="flex flex-col">
-              <div className="flex items-baseline gap-2">
-                <h1 className="text-lg font-bold tracking-tight font-mono leading-none">
+            <div className="flex items-baseline gap-2.5 min-w-0 overflow-hidden">
+              <div className="flex items-center gap-1.5 shrink-0">
+                {autoRefresh && !replayEnabled && (
+                  <span
+                    className="relative flex h-1.5 w-1.5 shrink-0"
+                    aria-hidden="true"
+                  >
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-70" />
+                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+                  </span>
+                )}
+                <h1 className="text-sm sm:text-base font-black tracking-tight font-mono uppercase text-foreground leading-none">
                   {obj?.symbol || 'Chart'}
                 </h1>
-                <span className="text-xs font-medium text-muted-foreground truncate hidden sm:inline-block max-w-[150px]">
-                  {obj?.exchange}
-                </span>
               </div>
-              {!isMobile && obj?.name && (
-                <p className="text-[10px] text-muted-foreground truncate max-w-[200px] leading-tight">
-                  {obj.name}
-                </p>
-              )}
-            </div>
 
-            {/* Price Display */}
-            {lastPrice !== undefined && (
-              <div className="hidden sm:flex flex-col items-end border-l pl-4 border-border/50">
-                <span
-                  className={cn(
-                    'text-lg font-bold font-mono leading-none tracking-tight',
-                    isPositive ? 'text-success' : 'text-destructive'
-                  )}
-                >
+              {/* Hero Live Price */}
+              {lastPrice !== undefined && (
+                <span className="text-sm sm:text-base font-bold font-mono tabular-nums tracking-tight text-foreground leading-none shrink-0">
                   ${lastPrice.toFixed(2)}
                 </span>
-                <div
+              )}
+
+              {/* Borderless Delta Text */}
+              {hasChange && (
+                <span
                   className={cn(
-                    'flex items-center gap-1 text-[10px] font-medium leading-tight',
-                    isPositive ? 'text-success' : 'text-destructive'
+                    'hidden sm:inline-flex items-center gap-1 text-xs font-mono font-semibold tabular-nums shrink-0',
+                    isPositive
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-rose-600 dark:text-rose-400'
                   )}
                 >
-                  {isPositive ? (
-                    <TrendingUp className="w-3 h-3" />
-                  ) : (
-                    <TrendingDown className="w-3 h-3" />
-                  )}
                   <span>
-                    {priceChange > 0 ? '+' : ''}
-                    {priceChange.toFixed(2)} ({priceChangePercent.toFixed(2)}%)
+                    {priceChange >= 0 ? '+' : ''}
+                    {priceChange.toFixed(2)}
                   </span>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+                  <span>
+                    ({priceChangePercent >= 0 ? '+' : ''}
+                    {priceChangePercent.toFixed(2)}%)
+                  </span>
+                </span>
+              )}
 
-        {/* Center Section - Replay Quick Toggle */}
-        <div className="flex items-center justify-center flex-1">
-          <TooltipProvider delayDuration={300}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant={replayEnabled ? 'secondary' : 'ghost'}
-                  size="sm"
-                  className={cn(
-                    'h-8 gap-2 transition-all',
-                    replayEnabled &&
-                      'bg-primary/10 text-primary hover:bg-primary/20'
-                  )}
-                  onClick={() => toggleReplay(!replayEnabled)}
-                >
-                  <Play
-                    className={cn(
-                      'w-3.5 h-3.5',
-                      replayEnabled && 'fill-current'
-                    )}
-                  />
-                  {!isMobile && (
-                    <span className="text-xs font-medium">
-                      {replayEnabled ? 'Replay Mode' : 'Replay'}
-                    </span>
-                  )}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="text-xs">
-                {replayEnabled ? 'Exit replay mode' : 'Start candle replay'}
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+              {!isMobile && obj?.exchange && (
+                <span className="hidden md:inline text-[10px] font-mono uppercase tracking-wider text-muted-foreground shrink-0">
+                  {obj.exchange}
+                </span>
+              )}
 
-          {/* Quick play/pause when replay is active */}
-          {replayEnabled && (
-            <div className="flex items-center gap-1 ml-1 animate-in fade-in slide-in-from-left-2 duration-200">
-              <div className="w-px h-4 bg-border mx-1" />
-              <Button
-                variant="ghost"
-                size="icon"
-                className="w-8 h-8 hover:text-primary"
-                onClick={playPauseReplay}
-              >
-                {replayPlaying ? (
-                  <Pause className="w-4 h-4 fill-current" />
-                ) : (
-                  <Play className="w-4 h-4 fill-current" />
-                )}
-              </Button>
+              {!isMobile && obj?.name && (
+                <span className="hidden lg:inline text-xs text-muted-foreground truncate">
+                  {obj.name}
+                </span>
+              )}
             </div>
-          )}
-        </div>
+          </div>
 
-        {/* Right Section - Other Controls */}
-        <div className="flex items-center justify-end gap-1 shrink-0">
-          <TooltipProvider>
-            {!isMobile && (
-              <div className="flex items-center gap-1 mr-2">
+          {/* Right Section - Inline Status & Borderless Ghost Controls */}
+          <div className="flex items-center justify-end gap-2 sm:gap-2.5 shrink-0">
+            <div className="flex items-center gap-1.5">
+              {!isMobile && (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button
-                      variant={autoRefresh ? 'default' : 'ghost'}
-                      size="icon"
-                      onClick={() => {
-                        if (!requireAuth('enable live updates')) return;
-                        dispatch(setAutoRefresh(!autoRefresh));
-                      }}
+                    <button
+                      type="button"
+                      onClick={handleToggleAutoRefresh}
                       className={cn(
-                        'w-8 h-8 transition-colors',
-                        autoRefresh
-                          ? 'bg-success text-success-foreground hover:bg-success/90'
-                          : 'text-muted-foreground hover:text-foreground'
+                        'inline-flex items-center gap-1.5 h-7 px-1.5 rounded-none text-[10px] font-mono font-semibold uppercase tracking-wider transition-colors cursor-pointer',
+                        replayEnabled
+                          ? 'text-amber-600 dark:text-amber-400'
+                          : autoRefresh
+                            ? 'text-emerald-600 dark:text-emerald-400 hover:text-emerald-500'
+                            : 'text-muted-foreground hover:text-foreground'
                       )}
+                      aria-label={
+                        isGuest
+                          ? 'Log in to enable live updates'
+                          : autoRefresh
+                            ? 'Pause Live Data'
+                            : 'Enable Live Data'
+                      }
                     >
-                      {autoRefresh ? (
-                        <Pause className="w-4 h-4" />
-                      ) : (
-                        <Play className="w-4 h-4" />
-                      )}
-                    </Button>
+                      <span
+                        className={cn(
+                          'h-1.5 w-1.5 rounded-full',
+                          replayEnabled
+                            ? 'bg-amber-500'
+                            : autoRefresh
+                              ? 'bg-emerald-500'
+                              : 'bg-muted-foreground/50'
+                        )}
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {replayEnabled
+                          ? 'Replay Mode'
+                          : autoRefresh
+                            ? 'Live'
+                            : 'Paused'}
+                      </span>
+                    </button>
                   </TooltipTrigger>
-                  <TooltipContent className="text-xs">
+                  <TooltipContent className="rounded-none text-[10px] font-mono uppercase tracking-wider">
                     {isGuest
                       ? 'Log in to enable live updates'
                       : autoRefresh
@@ -265,18 +239,88 @@ const GraphHeader: React.FC<GraphHeaderProps> = ({
                         : 'Enable Live Data'}
                   </TooltipContent>
                 </Tooltip>
+              )}
+
+              {!isMobile && (
+                <span
+                  className="text-border select-none text-xs"
+                  aria-hidden="true"
+                >
+                  /
+                </span>
+              )}
+
+              {/* Borderless Bottom-Bordered Replay Toggle */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    className={cn(
+                      'inline-flex items-center gap-1 h-11 px-1 rounded-none text-[10px] font-mono font-semibold uppercase tracking-wider border-b-2 transition-colors cursor-pointer',
+                      replayEnabled
+                        ? 'border-amber-500 text-amber-600 dark:text-amber-400'
+                        : 'border-transparent text-muted-foreground hover:text-foreground'
+                    )}
+                    onClick={() => toggleReplay(!replayEnabled)}
+                    aria-label={
+                      replayEnabled ? 'Exit replay mode' : 'Start candle replay'
+                    }
+                    aria-pressed={replayEnabled}
+                  >
+                    <Play
+                      className={cn(
+                        'w-3 h-3',
+                        replayEnabled && 'text-amber-500 fill-amber-500'
+                      )}
+                    />
+                    {!isMobile && (
+                      <span>{replayEnabled ? 'Replay Mode' : 'Replay'}</span>
+                    )}
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent
+                  side="bottom"
+                  className="rounded-none text-[10px] font-mono uppercase tracking-wider"
+                >
+                  {replayEnabled ? 'Exit replay mode' : 'Start candle replay'}
+                </TooltipContent>
+              </Tooltip>
+
+              {/* Quick play/pause when replay is active */}
+              {replayEnabled && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-7 h-7 rounded-none text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"
+                  onClick={playPauseReplay}
+                  aria-label={replayPlaying ? 'Pause replay' : 'Play replay'}
+                >
+                  {replayPlaying ? (
+                    <Pause className="w-3.5 h-3.5 animate-pulse" />
+                  ) : (
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                  )}
+                </Button>
+              )}
+            </div>
+
+            {!isMobile && (
+              <div className="flex items-center gap-0.5 border-l border-border/70 pl-2">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
                       variant="ghost"
                       size="icon"
                       onClick={refetch}
-                      className="w-8 h-8 text-muted-foreground hover:text-foreground"
+                      className="w-7 h-7 rounded-none text-muted-foreground hover:text-foreground hover:bg-transparent"
+                      aria-label="Refresh chart data"
                     >
-                      <RotateCw className="w-4 h-4" />
+                      <RotateCw className="w-3.5 h-3.5" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent className="text-xs">Refresh</TooltipContent>
+                  <TooltipContent className="rounded-none text-[10px] font-mono uppercase tracking-wider">
+                    Refresh
+                  </TooltipContent>
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -284,76 +328,122 @@ const GraphHeader: React.FC<GraphHeaderProps> = ({
                       variant="ghost"
                       size="icon"
                       onClick={toggleFullscreen}
-                      className="w-8 h-8 text-muted-foreground hover:text-foreground"
+                      className="w-7 h-7 rounded-none text-muted-foreground hover:text-foreground hover:bg-transparent"
+                      aria-label={
+                        isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'
+                      }
                     >
                       {isFullscreen ? (
-                        <Minimize2 className="w-4 h-4" />
+                        <Minimize2 className="w-3.5 h-3.5" />
                       ) : (
-                        <Maximize2 className="w-4 h-4" />
+                        <Maximize2 className="w-3.5 h-3.5" />
                       )}
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent className="text-xs">
+                  <TooltipContent className="rounded-none text-[10px] font-mono uppercase tracking-wider">
                     {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
                   </TooltipContent>
                 </Tooltip>
               </div>
             )}
-          </TooltipProvider>
 
-          {obj.asset_class === 'us_equity' && (
-            <TooltipProvider>
+            <ModeToggle />
+
+            {/* Labeled Underlined Options Chain Toggle */}
+            {obj.asset_class === 'us_equity' && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button
-                    variant={optionsOpen ? 'secondary' : 'ghost'}
-                    size="icon"
+                  <button
+                    type="button"
                     onClick={onToggleOptions}
+                    aria-label={
+                      optionsOpen ? 'Hide Options Chain' : 'Show Options Chain'
+                    }
+                    aria-pressed={optionsOpen}
                     className={cn(
-                      'w-8 h-8 transition-colors',
-                      optionsOpen &&
-                        'bg-primary/10 text-primary hover:bg-primary/20'
+                      'inline-flex items-center gap-1 h-11 px-1.5 rounded-none text-[10px] font-mono font-bold uppercase tracking-wider border-b-2 transition-colors cursor-pointer',
+                      optionsOpen
+                        ? 'border-foreground text-foreground'
+                        : 'border-transparent text-muted-foreground hover:text-foreground'
                     )}
                   >
-                    <CandlestickChart className="w-4 h-4" />
-                  </Button>
+                    <CandlestickChart className="w-3.5 h-3.5 sm:hidden" />
+                    <span className="hidden sm:inline">Options Chain</span>
+                  </button>
                 </TooltipTrigger>
-                <TooltipContent className="text-xs">
+                <TooltipContent className="rounded-none text-[10px] font-mono uppercase tracking-wider">
                   {optionsOpen ? 'Hide options' : 'Show options'}
                 </TooltipContent>
               </Tooltip>
-            </TooltipProvider>
-          )}
+            )}
 
-          <div className="h-4 w-px bg-border/50 hidden sm:block mx-1" />
-
-          <ModeToggle />
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="w-8 h-8 text-muted-foreground hover:text-foreground"
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-7 h-7 rounded-none text-muted-foreground hover:text-foreground hover:bg-transparent"
+                  aria-label="More options"
+                >
+                  <MoreVertical className="w-3.5 h-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                className="w-48 rounded-none border-border bg-background shadow-none font-mono text-[10px] uppercase tracking-wider"
               >
-                <MoreVertical className="w-4 h-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem
-                onClick={() => dispatch(setShowVolume(!showVolume))}
-              >
-                <BarChart2 className="w-4 h-4 mr-2" />
-                {showVolume ? 'Hide' : 'Show'} Volume
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleDownload}>
-                <Download className="w-4 h-4 mr-2" />
-                Export CSV
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                <DropdownMenuItem
+                  className="rounded-none"
+                  onClick={() => dispatch(setShowVolume(!showVolume))}
+                >
+                  <BarChart2 className="w-3.5 h-3.5 mr-2" />
+                  {showVolume ? 'Hide' : 'Show'} Volume
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="rounded-none"
+                  onClick={handleDownload}
+                >
+                  <Download className="w-3.5 h-3.5 mr-2" />
+                  Export CSV
+                </DropdownMenuItem>
+                {isMobile && (
+                  <>
+                    <DropdownMenuItem
+                      className="rounded-none"
+                      onClick={handleToggleAutoRefresh}
+                    >
+                      {autoRefresh ? (
+                        <Pause className="w-3.5 h-3.5 mr-2" />
+                      ) : (
+                        <Play className="w-3.5 h-3.5 mr-2" />
+                      )}
+                      {autoRefresh ? 'Pause Live' : 'Enable Live'}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="rounded-none"
+                      onClick={refetch}
+                    >
+                      <RotateCw className="w-3.5 h-3.5 mr-2" />
+                      Refresh
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="rounded-none"
+                      onClick={toggleFullscreen}
+                    >
+                      {isFullscreen ? (
+                        <Minimize2 className="w-3.5 h-3.5 mr-2" />
+                      ) : (
+                        <Maximize2 className="w-3.5 h-3.5 mr-2" />
+                      )}
+                      {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
-      </div>
+      </TooltipProvider>
     </header>
   );
 };

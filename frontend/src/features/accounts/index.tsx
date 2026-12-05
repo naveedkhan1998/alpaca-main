@@ -26,10 +26,10 @@ const AccountsPage = () => {
 
   if (isAlpacaAccountLoading) {
     return (
-      <div className="flex items-center justify-center h-[100dvh]">
-        <div className="space-y-3 text-center">
-          <Loader2 className="w-8 h-8 mx-auto animate-spin text-primary/60" />
-          <p className="text-[12px] text-muted-foreground/60 font-mono">
+      <div className="flex items-center justify-center h-[100dvh] bg-background font-mono">
+        <div className="space-y-3 text-center p-8 border border-border/80 bg-background rounded-none">
+          <Loader2 className="w-5 h-5 mx-auto animate-spin text-foreground" />
+          <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
             Loading account...
           </p>
         </div>
@@ -50,7 +50,7 @@ const AccountsPage = () => {
           <Button
             onClick={handleSync}
             disabled={isSyncing}
-            className="w-full sm:w-auto h-7 text-[12px] px-2.5"
+            className="w-full sm:w-auto h-7 rounded-none font-mono font-bold uppercase tracking-wider text-[10.5px] bg-foreground text-background hover:bg-foreground/90 px-3 shadow-none cursor-pointer"
             size="sm"
           >
             <RefreshCcw
@@ -66,6 +66,7 @@ const AccountsPage = () => {
           initial={{ y: 10, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.05, duration: 0.2 }}
+          className="space-y-4"
         >
           <AlpacaStatusCard />
         </motion.div>

@@ -12,8 +12,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Crosshair, Info, Loader2, RefreshCw, X } from 'lucide-react';
 import {
   useGetAssetOptionExpirationsQuery,
@@ -100,11 +98,11 @@ const SpreadBadge: React.FC<{ contract?: OptionContract }> = ({ contract }) => {
 const SpotPriceBannerRow: React.FC<{ spotPrice: number }> = ({ spotPrice }) => (
   <tr>
     <td colSpan={9} className="p-0">
-      <div className="flex items-center justify-between px-3 py-1 bg-amber-500/10 border-y border-amber-500/30 font-mono text-[10px]">
-        <span className="font-bold text-emerald-500 dark:text-emerald-400 text-[9px] uppercase tracking-wider">
+      <div className="flex items-center justify-between px-3 py-1 bg-amber-500/5 border-y border-amber-500/40 font-mono text-[10px]">
+        <span className="font-bold text-emerald-600 dark:text-emerald-400 text-[9px] uppercase tracking-wider">
           CALLS ITM ↑
         </span>
-        <div className="flex items-center gap-1.5 font-bold text-amber-500 uppercase tracking-wider">
+        <div className="flex items-center gap-1.5 font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider tabular-nums">
           <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
           <span>SPOT ${spotPrice.toFixed(2)}</span>
         </div>
@@ -302,168 +300,195 @@ const OptionsChainPanel: React.FC<OptionsChainPanelProps> = ({
 
   return (
     <div className="flex flex-col h-full min-h-0 bg-background">
-      {/* Header */}
-      <div className="flex items-center justify-between px-3 py-2 border-b bg-muted/20">
+      {/* Row 1: Compact 32px Quant Header */}
+      <div className="flex items-center justify-between gap-2 h-8 px-2.5 border-b border-border/80 bg-background font-mono text-[10.5px]">
         <div className="flex items-center gap-2 min-w-0">
-          <h3 className="text-sm font-semibold tracking-tight truncate">
+          <h3 className="text-[11px] font-bold uppercase tracking-wider text-foreground truncate shrink-0">
             {symbol}
           </h3>
           {currentPrice != null && (
-            <span className="text-xs font-mono tabular-nums text-muted-foreground">
+            <span className="text-[10.5px] font-mono font-semibold tabular-nums text-muted-foreground shrink-0">
               ${currentPrice.toFixed(2)}
             </span>
           )}
+          <span
+            className="text-border select-none text-xs shrink-0"
+            aria-hidden="true"
+          >
+            /
+          </span>
+          <Select
+            value={selectedExpiry}
+            onValueChange={setSelectedExpiry}
+            disabled={availableExpiries.length === 0}
+          >
+            <SelectTrigger className="h-6 px-1 text-[10.5px] font-mono font-bold border-0 rounded-none bg-transparent shadow-none focus:ring-0 w-auto gap-1 text-foreground shrink-0">
+              <SelectValue
+                placeholder={isExpirationsFetching ? 'Loading…' : 'Expiry'}
+              />
+            </SelectTrigger>
+            <SelectContent className="rounded-none border-border bg-background shadow-none">
+              {availableExpiries.map(expiry => (
+                <SelectItem
+                  key={expiry}
+                  value={expiry}
+                  className="rounded-none text-[10.5px] font-mono"
+                >
+                  {expiry}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {!isMobile && (
-            <Badge
-              variant="outline"
-              className="text-[10px] px-1.5 py-0 h-4 border-border/60 text-muted-foreground"
-            >
+            <span className="hidden xl:inline text-[9.5px] uppercase tracking-wider text-muted-foreground shrink-0">
               Info only
-            </Badge>
+            </span>
           )}
         </div>
-        <div className="flex items-center gap-0.5">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7"
+
+        <div className="flex items-center gap-0.5 shrink-0">
+          <button
+            type="button"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-none text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             title="Recenter on ATM"
+            aria-label="Recenter on ATM"
             onClick={scrollToAtm}
           >
             <Crosshair className="w-3.5 h-3.5" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7"
+          </button>
+          <button
+            type="button"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-none text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            title="Spread legend"
+            aria-label="Spread legend"
+            onClick={() => setSpreadInfoOpen(true)}
+          >
+            <Info className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-none text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             title="Refresh chain"
+            aria-label="Refresh options chain"
             onClick={() => refetchChain()}
           >
             <RefreshCw
-              className={`w-3.5 h-3.5 ${isChainFetching ? 'animate-spin' : ''}`}
+              className={`w-3 h-3 ${isChainFetching ? 'animate-spin' : ''}`}
             />
-          </Button>
+          </button>
           {onClose && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
+            <button
+              type="button"
+              className="inline-flex h-6 w-6 items-center justify-center rounded-none text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               title="Close options"
+              aria-label="Close options chain"
               onClick={onClose}
             >
               <X className="w-3.5 h-3.5" />
-            </Button>
+            </button>
           )}
         </div>
       </div>
 
-      {/* Toolbar */}
-      <div
-        className={`flex items-center gap-1.5 px-3 py-1.5 border-b border-border/40 bg-muted/10 font-mono text-[10px] ${
-          isMobile
-            ? 'flex-nowrap overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
-            : 'flex-wrap'
-        }`}
-      >
-        <Select
-          value={selectedExpiry}
-          onValueChange={setSelectedExpiry}
-          disabled={availableExpiries.length === 0}
+      {/* Row 2: 28px Borderless Ghost Controls */}
+      <div className="flex items-center justify-between gap-2 h-7 px-2.5 border-b border-border/80 bg-background font-mono text-[10px] overflow-x-auto scrollbar-hidden">
+        {/* View Mode Ghost Tabs */}
+        <div
+          className="flex items-center h-full gap-2.5 shrink-0"
+          role="group"
+          aria-label="Chain view mode"
         >
-          <SelectTrigger className="h-6 px-2 text-[10px] font-mono font-bold border-border/60 rounded-md bg-background w-[118px] shrink-0">
-            <SelectValue
-              placeholder={isExpirationsFetching ? 'Loading…' : 'Expiry'}
-            />
-          </SelectTrigger>
-          <SelectContent className="rounded-md border-border/60">
-            {availableExpiries.map(expiry => (
-              <SelectItem
-                key={expiry}
-                value={expiry}
-                className="text-[10.5px] font-mono"
+          {VIEW_MODES.map(mode => {
+            const active = chainViewMode === mode.id;
+            return (
+              <button
+                key={mode.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setChainViewMode(mode.id)}
+                className={`h-full rounded-none uppercase tracking-wider border-b-2 transition-colors cursor-pointer ${
+                  active
+                    ? 'border-foreground text-foreground font-bold'
+                    : 'border-transparent text-muted-foreground hover:text-foreground'
+                }`}
               >
-                {expiry}
-              </SelectItem>
+                {mode.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center h-full gap-2.5 shrink-0">
+          {/* Option Type Filter */}
+          <div
+            className="flex items-center h-full gap-1.5 border-l border-border/70 pl-2.5"
+            role="group"
+            aria-label="Option type filter"
+          >
+            {(['all', 'call', 'put'] as const).map(type => (
+              <button
+                key={type}
+                type="button"
+                aria-pressed={optionTypeFilter === type}
+                onClick={() => setOptionTypeFilter(type)}
+                className={`rounded-none uppercase transition-colors cursor-pointer ${
+                  optionTypeFilter === type
+                    ? 'text-foreground font-bold'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {type}
+              </button>
             ))}
-          </SelectContent>
-        </Select>
+          </div>
 
-        <div className="flex h-6 shrink-0 rounded-md border border-border/60 p-0.5 bg-background">
-          {(['all', 'call', 'put'] as const).map(type => (
-            <button
-              key={type}
-              onClick={() => setOptionTypeFilter(type)}
-              className={`px-2 rounded text-[9.5px] uppercase font-semibold cursor-pointer transition-colors ${
-                optionTypeFilter === type
-                  ? 'bg-primary text-primary-foreground font-bold'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {type}
-            </button>
-          ))}
+          {/* Strike Range Filter */}
+          <div
+            className="flex items-center h-full gap-1.5 border-l border-border/70 pl-2.5"
+            role="group"
+            aria-label="Strike range"
+          >
+            {STRIKE_RANGES.map(range => (
+              <button
+                key={range.id}
+                type="button"
+                aria-pressed={strikeRange === range.id}
+                onClick={() => setStrikeRange(range.id)}
+                className={`rounded-none uppercase transition-colors cursor-pointer ${
+                  strikeRange === range.id
+                    ? 'text-foreground font-bold'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {range.label}
+              </button>
+            ))}
+          </div>
         </div>
-
-        <div className="flex h-6 shrink-0 rounded-md border border-border/60 p-0.5 bg-background">
-          {VIEW_MODES.map(mode => (
-            <button
-              key={mode.id}
-              onClick={() => setChainViewMode(mode.id)}
-              className={`px-2 rounded text-[9.5px] uppercase font-semibold cursor-pointer transition-colors ${
-                chainViewMode === mode.id
-                  ? 'bg-primary text-primary-foreground font-bold'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {mode.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex h-6 shrink-0 rounded-md border border-border/60 p-0.5 bg-background">
-          {STRIKE_RANGES.map(range => (
-            <button
-              key={range.id}
-              onClick={() => setStrikeRange(range.id)}
-              className={`px-2 rounded text-[9.5px] uppercase font-semibold cursor-pointer transition-colors ${
-                strikeRange === range.id
-                  ? 'bg-primary text-primary-foreground font-bold'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {range.label}
-            </button>
-          ))}
-        </div>
-
-        <Button
-          variant="ghost"
-          size="icon"
-          className={`h-6 w-6 shrink-0 ${isMobile ? '' : 'ml-auto'}`}
-          title="Spread legend"
-          onClick={() => setSpreadInfoOpen(true)}
-        >
-          <Info className="w-3 h-3" />
-        </Button>
       </div>
 
-      {/* Chain */}
-      <div className="flex-1 min-h-0 overflow-auto overscroll-contain">
+      {/* Keyboard-Scrollable Chain Table */}
+      <div
+        role="region"
+        aria-label="Options chain"
+        tabIndex={0}
+        className="flex-1 min-h-0 overflow-auto overscroll-contain focus:outline-none"
+      >
         {isLoading ? (
-          <div className="px-4 py-3 space-y-2">
+          <div className="px-3 py-3 space-y-1.5">
             {Array.from({ length: 10 }).map((_, index) => (
               <div
                 key={index}
-                className="flex items-center gap-2 animate-pulse"
+                className="flex items-center gap-1.5 animate-pulse"
               >
-                <div className="flex-1 h-6 rounded-lg bg-muted/40" />
-                <div className="w-16 h-6 rounded-lg bg-muted/60" />
-                <div className="flex-1 h-6 rounded-lg bg-muted/40" />
+                <div className="flex-1 h-5 rounded-none bg-muted/40" />
+                <div className="w-16 h-5 rounded-none bg-muted/60" />
+                <div className="flex-1 h-5 rounded-none bg-muted/40" />
               </div>
             ))}
           </div>
         ) : displayedChain.length === 0 ? (
-          <div className="flex items-center justify-center gap-2 py-16 text-xs font-mono text-muted-foreground">
+          <div className="flex items-center justify-center gap-2 py-16 text-xs font-mono uppercase tracking-wider text-muted-foreground">
             {isChainFetching && (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
             )}
@@ -477,13 +502,13 @@ const OptionsChainPanel: React.FC<OptionsChainPanelProps> = ({
               isMobile ? 'min-w-[560px] text-[10px]' : 'text-[11px]'
             }`}
           >
-            <thead className="sticky top-0 z-10 bg-background/95 backdrop-blur-md border-b border-border/40">
-              <tr className="border-b border-border/20 bg-muted/10">
+            <thead className="sticky top-0 z-10 bg-background border-b border-border/80">
+              <tr className="border-b border-border/50 bg-background">
                 <th
                   colSpan={4}
-                  className="py-1.5 text-center text-[10px] font-mono font-extrabold text-emerald-500 tracking-wider border-r border-border/20"
+                  className="py-1 text-center text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 tracking-wider border-r border-border/50"
                 >
-                  CALLS DECK{' '}
+                  CALLS{' '}
                   <span className="text-[8.5px] font-normal opacity-80">
                     (ITM ↑)
                   </span>
@@ -491,30 +516,30 @@ const OptionsChainPanel: React.FC<OptionsChainPanelProps> = ({
                 <th className="bg-background" />
                 <th
                   colSpan={4}
-                  className="py-1.5 text-center text-[10px] font-mono font-extrabold text-chart-4 dark:text-chart-4 tracking-wider border-l border-border/20"
+                  className="py-1 text-center text-[10px] font-mono font-bold text-chart-4 dark:text-chart-4 tracking-wider border-l border-border/50"
                 >
-                  PUTS DECK{' '}
+                  PUTS{' '}
                   <span className="text-[8.5px] font-normal opacity-80">
                     (ITM ↓)
                   </span>
                 </th>
               </tr>
-              <tr className="text-[10px] uppercase tracking-wider text-muted-foreground font-mono">
+              <tr className="text-[9.5px] uppercase tracking-wider text-muted-foreground font-mono bg-background">
                 {callHeaders.map((header, index) => (
                   <th
                     key={`call-${header}-${index}`}
-                    className="py-2 px-1.5 text-right font-semibold text-emerald-500/90"
+                    className="py-1.5 px-1.5 text-right font-semibold text-emerald-600/90 dark:text-emerald-400/90"
                   >
                     {header}
                   </th>
                 ))}
-                <th className="py-2 px-2 text-center font-black text-foreground bg-muted/30 w-24 border-x border-border/30">
+                <th className="py-1.5 px-2 text-center font-bold text-foreground bg-muted/20 w-24 border-x border-border/50">
                   Strike
                 </th>
                 {putHeaders.map((header, index) => (
                   <th
                     key={`put-${header}-${index}`}
-                    className="py-2 px-1.5 text-left font-semibold text-chart-4 dark:text-chart-4"
+                    className="py-1.5 px-1.5 text-left font-semibold text-chart-4 dark:text-chart-4"
                   >
                     {header}
                   </th>
@@ -622,23 +647,20 @@ const OptionsChainPanel: React.FC<OptionsChainPanelProps> = ({
                     </tr>
 
                     {isExpanded && (
-                      <tr className="bg-muted/15 border-b border-border/40">
+                      <tr className="bg-muted/10 border-b border-border/80">
                         <td colSpan={9} className="p-2.5">
-                          <div className="flex flex-col xl:flex-row gap-3">
+                          <div className="flex flex-col xl:flex-row gap-2.5">
                             {call && (
                               <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between mb-1.5 px-1">
-                                  <span className="text-[10px] font-mono font-bold text-emerald-500 uppercase tracking-wider">
+                                <div className="flex items-center justify-between mb-1 px-0.5 font-mono">
+                                  <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
                                     Call ${strike.toFixed(2)}
                                   </span>
-                                  <Badge
-                                    variant="outline"
-                                    className="text-[8.5px] font-mono h-4 bg-emerald-500/10 text-emerald-500 border-emerald-500/20 px-1.5"
-                                  >
+                                  <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                                     CALL
-                                  </Badge>
+                                  </span>
                                 </div>
-                                <div className="rounded-xl border border-border/60 bg-card/60 overflow-hidden">
+                                <div className="rounded-none border border-border/80 bg-background overflow-hidden">
                                   <OptionMiniChart
                                     assetId={assetId}
                                     symbol={call.symbol}
@@ -651,18 +673,15 @@ const OptionsChainPanel: React.FC<OptionsChainPanelProps> = ({
                             )}
                             {put && (
                               <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between mb-1.5 px-1">
-                                  <span className="text-[10px] font-mono font-bold text-chart-4 dark:text-chart-4 uppercase tracking-wider">
+                                <div className="flex items-center justify-between mb-1 px-0.5 font-mono">
+                                  <span className="text-[10px] font-bold text-chart-4 dark:text-chart-4 uppercase tracking-wider">
                                     Put ${strike.toFixed(2)}
                                   </span>
-                                  <Badge
-                                    variant="outline"
-                                    className="text-[8.5px] font-mono h-4 bg-chart-4/10 text-chart-4 border-chart-4/20 px-1.5"
-                                  >
+                                  <span className="text-[9px] font-bold uppercase tracking-wider text-chart-4">
                                     PUT
-                                  </Badge>
+                                  </span>
                                 </div>
-                                <div className="rounded-xl border border-border/60 bg-card/60 overflow-hidden">
+                                <div className="rounded-none border border-border/80 bg-background overflow-hidden">
                                   <OptionMiniChart
                                     assetId={assetId}
                                     symbol={put.symbol}
@@ -699,23 +718,26 @@ const OptionsChainPanel: React.FC<OptionsChainPanelProps> = ({
       />
 
       <Dialog open={spreadInfoOpen} onOpenChange={setSpreadInfoOpen}>
-        <DialogContent className="sm:max-w-[400px] gap-0 p-0 overflow-hidden rounded-xl border border-border/80 bg-card">
-          <DialogHeader className="p-4 border-b bg-muted/10 text-left">
-            <DialogTitle className="text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2">
-              <Info className="w-4 h-4" />
+        <DialogContent className="sm:max-w-[400px] gap-0 p-0 overflow-hidden rounded-none border border-border bg-background shadow-none">
+          <DialogHeader className="px-4 py-3 border-b border-border/80 bg-background text-left">
+            <DialogTitle className="text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 text-foreground">
+              <Info className="w-3.5 h-3.5" />
               Bid-ask spread legend
             </DialogTitle>
           </DialogHeader>
-          <div className="p-4 space-y-2.5">
+          <div className="divide-y divide-border/50">
             {SPREAD_LEGEND.map(entry => (
-              <div key={entry.tier} className="flex items-center gap-2.5">
+              <div
+                key={entry.tier}
+                className="flex items-center gap-2.5 px-4 py-2"
+              >
                 <span
-                  className={`inline-block w-2.5 h-2.5 rounded-full ${entry.color}`}
+                  className={`inline-block w-2 h-2 rounded-none shrink-0 ${entry.color}`}
                 />
-                <span className="text-[11px] font-mono font-bold w-16 tabular-nums">
+                <span className="text-[11px] font-mono font-bold w-16 tabular-nums text-foreground">
                   {entry.pct}
                 </span>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-[11px] font-mono text-muted-foreground">
                   {entry.desc}
                 </span>
               </div>

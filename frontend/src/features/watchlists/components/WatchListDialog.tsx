@@ -86,12 +86,12 @@ export const WatchListDialog: React.FC<WatchListDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[460px]">
-        <DialogHeader>
-          <DialogTitle>
+      <DialogContent className="sm:max-w-[460px] rounded-none border-border/80 bg-background shadow-none">
+        <DialogHeader className="border-b border-border/80 pb-3">
+          <DialogTitle className="font-mono text-xs font-bold uppercase tracking-wider">
             {isEditing ? 'Edit Watchlist' : 'Create New Watchlist'}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-[12px] text-muted-foreground">
             {isEditing
               ? 'Update your watchlist details below.'
               : 'Create a new watchlist to organize your favorite assets.'}
@@ -100,40 +100,58 @@ export const WatchListDialog: React.FC<WatchListDialogProps> = ({
 
         <form onSubmit={handleSubmit}>
           <div className="grid gap-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="name">Name *</Label>
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="name"
+                className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+              >
+                Name *
+              </Label>
               <Input
                 id="name"
                 value={formData.name}
                 onChange={e => handleChange('name', e.target.value)}
                 placeholder="Enter watchlist name"
+                className="h-8 rounded-none border-border/80 bg-background text-[12px] shadow-none outline-none"
                 required
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="description">Description</Label>
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="description"
+                className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+              >
+                Description
+              </Label>
               <Textarea
                 id="description"
                 value={formData.description}
                 onChange={e => handleChange('description', e.target.value)}
                 placeholder="Optional description"
-                className="min-h-[88px]"
+                className="min-h-[88px] rounded-none border-border/80 bg-background text-[12px] shadow-none outline-none"
               />
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="border-t border-border/80 pt-3">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={isLoading}
+              className="h-8 rounded-none border-border/80 bg-background font-mono text-[11px] uppercase tracking-wider shadow-none hover:bg-muted/40"
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isLoading || !formData.name.trim()}>
-              {isLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+            <Button
+              type="submit"
+              disabled={isLoading || !formData.name.trim()}
+              className="h-8 rounded-none font-mono text-[11px] uppercase tracking-wider shadow-none"
+            >
+              {isLoading && (
+                <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+              )}
               {isEditing ? 'Update' : 'Create'} Watchlist
             </Button>
           </DialogFooter>

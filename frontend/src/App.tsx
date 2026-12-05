@@ -45,8 +45,8 @@ import { setGuestMode as persistGuestMode } from '@/lib/guestMode';
 
 // Subtle page transition loading component
 const PageLoadingFallback = () => (
-  <div className="fixed top-0 left-0 z-50 w-full h-1.5">
-    <div className="h-full bg-gradient-to-r from-primary via-accent to-primary animate-shimmer bg-[length:200%_100%]" />
+  <div className="fixed left-0 top-0 z-50 h-[2px] w-full bg-muted">
+    <div className="h-full w-full animate-pulse bg-foreground" />
   </div>
 );
 
@@ -242,10 +242,13 @@ export default function App() {
               toastOptions={{
                 duration: 3000,
                 classNames: {
-                  toast: 'glass-card text-foreground border-border shadow-lg',
-                  description: 'text-muted-foreground',
-                  actionButton: 'bg-primary text-primary-foreground',
-                  cancelButton: 'bg-muted text-muted-foreground',
+                  toast:
+                    'rounded-none bg-background text-foreground border border-border shadow-none font-mono text-xs',
+                  description: 'font-mono text-[11px] text-muted-foreground',
+                  actionButton:
+                    'rounded-none bg-foreground text-background font-mono text-[11px]',
+                  cancelButton:
+                    'rounded-none bg-muted text-muted-foreground font-mono text-[11px]',
                 },
               }}
             />

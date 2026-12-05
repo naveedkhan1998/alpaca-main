@@ -103,34 +103,43 @@ export const AssetToolbar: React.FC<Props> = ({ onRefresh, refreshing }) => {
       value={value || 'all'}
       onValueChange={v => onChange(v === 'all' ? '' : v)}
     >
-      <SelectTrigger className="w-32 h-8 text-sm">
+      <SelectTrigger className="w-32 h-8 rounded-none border-border/80 bg-background font-mono text-[11px] shadow-none">
         <SelectValue placeholder={label} />
       </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="all">All {label}</SelectItem>
-        <SelectItem value="true">Yes</SelectItem>
-        <SelectItem value="false">No</SelectItem>
+      <SelectContent className="rounded-none border-border/80 bg-background shadow-none">
+        <SelectItem value="all" className="rounded-none font-mono text-[11px]">
+          All {label}
+        </SelectItem>
+        <SelectItem value="true" className="rounded-none font-mono text-[11px]">
+          Yes
+        </SelectItem>
+        <SelectItem
+          value="false"
+          className="rounded-none font-mono text-[11px]"
+        >
+          No
+        </SelectItem>
       </SelectContent>
     </Select>
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Search and Primary Controls */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute w-4 h-4 -translate-y-1/2 left-3 top-1/2 text-muted-foreground" />
+          <Search className="absolute w-3.5 h-3.5 -translate-y-1/2 left-2.5 top-1/2 text-muted-foreground" />
           <Input
             placeholder="Search symbols or names..."
             value={quickFilterText}
             onChange={e => dispatch(setQuickFilterText(e.target.value))}
-            className="h-9 pl-9 pr-9"
+            className="h-8 pl-8 pr-8 rounded-none border-border/80 bg-background font-mono text-[12px] shadow-none outline-none"
           />
           {quickFilterText && (
             <Button
               variant="ghost"
               size="sm"
-              className="absolute w-7 h-7 p-0 -translate-y-1/2 right-1 top-1/2 text-muted-foreground hover:text-foreground"
+              className="absolute w-6 h-6 p-0 rounded-none -translate-y-1/2 right-1 top-1/2 text-muted-foreground hover:bg-transparent hover:text-foreground"
               onClick={() => dispatch(setQuickFilterText(''))}
             >
               <X className="w-3 h-3" />
@@ -143,37 +152,62 @@ export const AssetToolbar: React.FC<Props> = ({ onRefresh, refreshing }) => {
           {/* Mobile Filter Button */}
           <Sheet open={filterSheetOpen} onOpenChange={setFilterSheetOpen}>
             <SheetTrigger asChild>
-              <Button variant="outline" size="sm" className="lg:hidden h-9">
-                <Filter className="w-4 h-4" />
-                <span className="ml-2">Filters</span>
+              <Button
+                variant="outline"
+                size="sm"
+                className="lg:hidden h-8 rounded-none border-border/80 bg-background font-mono text-[11px] uppercase tracking-wider shadow-none hover:bg-muted/40"
+              >
+                <Filter className="w-3.5 h-3.5" />
+                <span className="ml-1.5">Filters</span>
                 {activeFilterCount > 0 && (
-                  <Badge variant="secondary" className="ml-2 h-5 px-1.5">
+                  <Badge
+                    variant="outline"
+                    className="ml-1.5 h-4 px-1 rounded-none border-foreground/40 bg-background font-mono tabular-nums text-[10px] text-foreground"
+                  >
                     {activeFilterCount}
                   </Badge>
                 )}
               </Button>
             </SheetTrigger>
-            <SheetContent side="bottom" className="h-[85dvh] overflow-y-auto">
+            <SheetContent
+              side="bottom"
+              className="h-[85dvh] overflow-y-auto rounded-none border-t border-border/80 bg-background shadow-none"
+            >
               <SheetHeader>
-                <SheetTitle>Filters</SheetTitle>
-                <SheetDescription>Filter instruments</SheetDescription>
+                <SheetTitle className="font-mono text-xs font-bold uppercase tracking-wider">
+                  Filters
+                </SheetTitle>
+                <SheetDescription className="text-[12px]">
+                  Filter instruments
+                </SheetDescription>
               </SheetHeader>
-              <div className="mt-6 space-y-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Asset Class</label>
+              <div className="mt-5 space-y-4">
+                <div className="space-y-1.5">
+                  <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Asset Class
+                  </label>
                   <Select
                     value={assetClassFilter || 'all'}
                     onValueChange={v =>
                       dispatch(setAssetClassFilter(v === 'all' ? '' : v))
                     }
                   >
-                    <SelectTrigger className="h-9">
+                    <SelectTrigger className="h-8 rounded-none border-border/80 bg-background font-mono text-[11px] shadow-none">
                       <SelectValue placeholder="All" />
                     </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All</SelectItem>
+                    <SelectContent className="rounded-none border-border/80 bg-background shadow-none">
+                      <SelectItem
+                        value="all"
+                        className="rounded-none font-mono text-[11px]"
+                      >
+                        All
+                      </SelectItem>
                       {stats?.asset_classes?.map(ac => (
-                        <SelectItem key={ac.value} value={ac.value}>
+                        <SelectItem
+                          key={ac.value}
+                          value={ac.value}
+                          className="rounded-none font-mono text-[11px]"
+                        >
                           {ac.label} ({ac.count})
                         </SelectItem>
                       ))}
@@ -181,21 +215,32 @@ export const AssetToolbar: React.FC<Props> = ({ onRefresh, refreshing }) => {
                   </Select>
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Exchange</label>
+                <div className="space-y-1.5">
+                  <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Exchange
+                  </label>
                   <Select
                     value={exchangeFilter || 'all'}
                     onValueChange={v =>
                       dispatch(setExchangeFilter(v === 'all' ? '' : v))
                     }
                   >
-                    <SelectTrigger className="h-9">
+                    <SelectTrigger className="h-8 rounded-none border-border/80 bg-background font-mono text-[11px] shadow-none">
                       <SelectValue placeholder="All" />
                     </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All</SelectItem>
+                    <SelectContent className="rounded-none border-border/80 bg-background shadow-none">
+                      <SelectItem
+                        value="all"
+                        className="rounded-none font-mono text-[11px]"
+                      >
+                        All
+                      </SelectItem>
                       {stats?.exchanges?.map(ex => (
-                        <SelectItem key={ex.value} value={ex.value}>
+                        <SelectItem
+                          key={ex.value}
+                          value={ex.value}
+                          className="rounded-none font-mono text-[11px]"
+                        >
                           {ex.label} ({ex.count})
                         </SelectItem>
                       ))}
@@ -203,76 +248,144 @@ export const AssetToolbar: React.FC<Props> = ({ onRefresh, refreshing }) => {
                   </Select>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Tradable</label>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Tradable
+                    </label>
                     <Select
                       value={tradableFilter || 'all'}
                       onValueChange={v =>
                         dispatch(setTradableFilter(v === 'all' ? '' : v))
                       }
                     >
-                      <SelectTrigger className="h-9">
+                      <SelectTrigger className="h-8 rounded-none border-border/80 bg-background font-mono text-[11px] shadow-none">
                         <SelectValue placeholder="All" />
                       </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All</SelectItem>
-                        <SelectItem value="true">Yes</SelectItem>
-                        <SelectItem value="false">No</SelectItem>
+                      <SelectContent className="rounded-none border-border/80 bg-background shadow-none">
+                        <SelectItem
+                          value="all"
+                          className="rounded-none font-mono text-[11px]"
+                        >
+                          All
+                        </SelectItem>
+                        <SelectItem
+                          value="true"
+                          className="rounded-none font-mono text-[11px]"
+                        >
+                          Yes
+                        </SelectItem>
+                        <SelectItem
+                          value="false"
+                          className="rounded-none font-mono text-[11px]"
+                        >
+                          No
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Marginable</label>
+                  <div className="space-y-1.5">
+                    <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Marginable
+                    </label>
                     <Select
                       value={marginableFilter || 'all'}
                       onValueChange={v =>
                         dispatch(setMarginableFilter(v === 'all' ? '' : v))
                       }
                     >
-                      <SelectTrigger className="h-9">
+                      <SelectTrigger className="h-8 rounded-none border-border/80 bg-background font-mono text-[11px] shadow-none">
                         <SelectValue placeholder="All" />
                       </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All</SelectItem>
-                        <SelectItem value="true">Yes</SelectItem>
-                        <SelectItem value="false">No</SelectItem>
+                      <SelectContent className="rounded-none border-border/80 bg-background shadow-none">
+                        <SelectItem
+                          value="all"
+                          className="rounded-none font-mono text-[11px]"
+                        >
+                          All
+                        </SelectItem>
+                        <SelectItem
+                          value="true"
+                          className="rounded-none font-mono text-[11px]"
+                        >
+                          Yes
+                        </SelectItem>
+                        <SelectItem
+                          value="false"
+                          className="rounded-none font-mono text-[11px]"
+                        >
+                          No
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Shortable</label>
+                  <div className="space-y-1.5">
+                    <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Shortable
+                    </label>
                     <Select
                       value={shortableFilter || 'all'}
                       onValueChange={v =>
                         dispatch(setShortableFilter(v === 'all' ? '' : v))
                       }
                     >
-                      <SelectTrigger className="h-9">
+                      <SelectTrigger className="h-8 rounded-none border-border/80 bg-background font-mono text-[11px] shadow-none">
                         <SelectValue placeholder="All" />
                       </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All</SelectItem>
-                        <SelectItem value="true">Yes</SelectItem>
-                        <SelectItem value="false">No</SelectItem>
+                      <SelectContent className="rounded-none border-border/80 bg-background shadow-none">
+                        <SelectItem
+                          value="all"
+                          className="rounded-none font-mono text-[11px]"
+                        >
+                          All
+                        </SelectItem>
+                        <SelectItem
+                          value="true"
+                          className="rounded-none font-mono text-[11px]"
+                        >
+                          Yes
+                        </SelectItem>
+                        <SelectItem
+                          value="false"
+                          className="rounded-none font-mono text-[11px]"
+                        >
+                          No
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Fractionable</label>
+                  <div className="space-y-1.5">
+                    <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Fractionable
+                    </label>
                     <Select
                       value={fractionableFilter || 'all'}
                       onValueChange={v =>
                         dispatch(setFractionableFilter(v === 'all' ? '' : v))
                       }
                     >
-                      <SelectTrigger className="h-9">
+                      <SelectTrigger className="h-8 rounded-none border-border/80 bg-background font-mono text-[11px] shadow-none">
                         <SelectValue placeholder="All" />
                       </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All</SelectItem>
-                        <SelectItem value="true">Yes</SelectItem>
-                        <SelectItem value="false">No</SelectItem>
+                      <SelectContent className="rounded-none border-border/80 bg-background shadow-none">
+                        <SelectItem
+                          value="all"
+                          className="rounded-none font-mono text-[11px]"
+                        >
+                          All
+                        </SelectItem>
+                        <SelectItem
+                          value="true"
+                          className="rounded-none font-mono text-[11px]"
+                        >
+                          Yes
+                        </SelectItem>
+                        <SelectItem
+                          value="false"
+                          className="rounded-none font-mono text-[11px]"
+                        >
+                          No
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -280,7 +393,7 @@ export const AssetToolbar: React.FC<Props> = ({ onRefresh, refreshing }) => {
 
                 <Button
                   variant="outline"
-                  className="w-full mt-4"
+                  className="w-full mt-4 h-8 rounded-none border-border/80 bg-background font-mono text-[11px] uppercase tracking-wider shadow-none hover:bg-muted/40"
                   onClick={() => {
                     dispatch(clearFilters());
                     setFilterSheetOpen(false);
@@ -294,42 +407,65 @@ export const AssetToolbar: React.FC<Props> = ({ onRefresh, refreshing }) => {
 
           <TooltipProvider>
             <div className="flex items-center gap-1">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant={viewMode === 'table' ? 'secondary' : 'ghost'}
-                    size="sm"
-                    onClick={() => dispatch(setViewMode('table'))}
-                    className="w-8 h-8 p-0"
-                  >
-                    <List className="w-4 h-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Table</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
-                    size="sm"
-                    onClick={() => dispatch(setViewMode('grid'))}
-                    className="w-8 h-8 p-0"
-                  >
-                    <Grid3X3 className="w-4 h-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Grid</TooltipContent>
-              </Tooltip>
+              <div
+                className="flex items-center border-b border-border/80"
+                role="tablist"
+                aria-label="View mode"
+              >
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={viewMode === 'table'}
+                      aria-label="Table view"
+                      onClick={() => dispatch(setViewMode('table'))}
+                      className={`inline-flex items-center justify-center w-8 h-8 -mb-px rounded-none border-b-2 transition-colors ${
+                        viewMode === 'table'
+                          ? 'border-foreground text-foreground font-bold'
+                          : 'border-transparent text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      <List className="w-3.5 h-3.5" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent className="rounded-none border-border/80 bg-background text-foreground shadow-none font-mono text-[10px] uppercase">
+                    Table
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={viewMode === 'grid'}
+                      aria-label="Grid view"
+                      onClick={() => dispatch(setViewMode('grid'))}
+                      className={`inline-flex items-center justify-center w-8 h-8 -mb-px rounded-none border-b-2 transition-colors ${
+                        viewMode === 'grid'
+                          ? 'border-foreground text-foreground font-bold'
+                          : 'border-transparent text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      <Grid3X3 className="w-3.5 h-3.5" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent className="rounded-none border-border/80 bg-background text-foreground shadow-none font-mono text-[10px] uppercase">
+                    Grid
+                  </TooltipContent>
+                </Tooltip>
+              </div>
 
               <Button
                 variant="ghost"
                 size="sm"
+                aria-label="Refresh instruments"
                 onClick={onRefresh}
                 disabled={refreshing}
-                className="w-8 h-8 p-0 ml-1"
+                className="w-8 h-8 p-0 ml-1 rounded-none text-muted-foreground hover:bg-muted/40 hover:text-foreground"
               >
                 <RefreshCw
-                  className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`}
+                  className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`}
                 />
               </Button>
             </div>
@@ -338,20 +474,29 @@ export const AssetToolbar: React.FC<Props> = ({ onRefresh, refreshing }) => {
       </div>
 
       {/* Desktop Filters */}
-      <div className="flex-wrap items-center hidden gap-3 lg:flex">
+      <div className="flex-wrap items-center hidden gap-2 pt-2 border-t border-border/80 lg:flex">
         <Select
           value={assetClassFilter || 'all'}
           onValueChange={v =>
             dispatch(setAssetClassFilter(v === 'all' ? '' : v))
           }
         >
-          <SelectTrigger className="w-40 h-8 text-sm">
+          <SelectTrigger className="w-40 h-8 rounded-none border-border/80 bg-background font-mono text-[11px] shadow-none">
             <SelectValue placeholder="Asset Class" />
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Classes</SelectItem>
+          <SelectContent className="rounded-none border-border/80 bg-background shadow-none">
+            <SelectItem
+              value="all"
+              className="rounded-none font-mono text-[11px]"
+            >
+              All Classes
+            </SelectItem>
             {stats?.asset_classes?.map(ac => (
-              <SelectItem key={ac.value} value={ac.value}>
+              <SelectItem
+                key={ac.value}
+                value={ac.value}
+                className="rounded-none font-mono text-[11px]"
+              >
                 {ac.label}
               </SelectItem>
             ))}
@@ -362,13 +507,22 @@ export const AssetToolbar: React.FC<Props> = ({ onRefresh, refreshing }) => {
           value={exchangeFilter || 'all'}
           onValueChange={v => dispatch(setExchangeFilter(v === 'all' ? '' : v))}
         >
-          <SelectTrigger className="w-32 h-8 text-sm">
+          <SelectTrigger className="w-32 h-8 rounded-none border-border/80 bg-background font-mono text-[11px] shadow-none">
             <SelectValue placeholder="Exchange" />
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Exchanges</SelectItem>
+          <SelectContent className="rounded-none border-border/80 bg-background shadow-none">
+            <SelectItem
+              value="all"
+              className="rounded-none font-mono text-[11px]"
+            >
+              All Exchanges
+            </SelectItem>
             {stats?.exchanges?.map(ex => (
-              <SelectItem key={ex.value} value={ex.value}>
+              <SelectItem
+                key={ex.value}
+                value={ex.value}
+                className="rounded-none font-mono text-[11px]"
+              >
                 {ex.label}
               </SelectItem>
             ))}
@@ -401,14 +555,14 @@ export const AssetToolbar: React.FC<Props> = ({ onRefresh, refreshing }) => {
             variant="ghost"
             size="sm"
             onClick={() => dispatch(clearFilters())}
-            className="h-8 text-xs text-muted-foreground"
+            className="h-8 rounded-none px-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground hover:bg-muted/40 hover:text-foreground"
           >
             Clear
           </Button>
         )}
 
         {typeof stats?.total_count === 'number' && (
-          <span className="ml-auto text-sm text-muted-foreground">
+          <span className="ml-auto font-mono tabular-nums text-[11px] uppercase tracking-wider text-muted-foreground">
             {stats.total_count.toLocaleString()} instruments
           </span>
         )}
@@ -416,70 +570,100 @@ export const AssetToolbar: React.FC<Props> = ({ onRefresh, refreshing }) => {
 
       {/* Active Filter Chips */}
       {activeFilterCount > 0 && (
-        <div className="flex flex-wrap items-center gap-2 lg:hidden">
+        <div className="flex flex-wrap items-center gap-1.5 lg:hidden">
           {assetClassFilter && (
-            <Badge variant="secondary" className="h-6 gap-1">
+            <Badge
+              variant="outline"
+              className="h-6 gap-1 rounded-none border-border/80 bg-background px-2 font-mono text-[10px] uppercase tracking-wider text-foreground"
+            >
               {getAssetClassName(assetClassFilter)}
               <button
+                type="button"
+                aria-label="Remove asset class filter"
                 onClick={() => dispatch(setAssetClassFilter(''))}
-                className="ml-1"
+                className="ml-1 text-muted-foreground hover:text-foreground"
               >
                 <X className="w-3 h-3" />
               </button>
             </Badge>
           )}
           {exchangeFilter && (
-            <Badge variant="secondary" className="h-6 gap-1">
+            <Badge
+              variant="outline"
+              className="h-6 gap-1 rounded-none border-border/80 bg-background px-2 font-mono text-[10px] uppercase tracking-wider text-foreground"
+            >
               {getExchangeName(exchangeFilter)}
               <button
+                type="button"
+                aria-label="Remove exchange filter"
                 onClick={() => dispatch(setExchangeFilter(''))}
-                className="ml-1"
+                className="ml-1 text-muted-foreground hover:text-foreground"
               >
                 <X className="w-3 h-3" />
               </button>
             </Badge>
           )}
           {tradableFilter && (
-            <Badge variant="secondary" className="h-6 gap-1">
+            <Badge
+              variant="outline"
+              className="h-6 gap-1 rounded-none border-border/80 bg-background px-2 font-mono text-[10px] uppercase tracking-wider text-foreground"
+            >
               {tradableFilter === 'true' ? 'Tradable' : 'Not Tradable'}
               <button
+                type="button"
+                aria-label="Remove tradable filter"
                 onClick={() => dispatch(setTradableFilter(''))}
-                className="ml-1"
+                className="ml-1 text-muted-foreground hover:text-foreground"
               >
                 <X className="w-3 h-3" />
               </button>
             </Badge>
           )}
           {marginableFilter && (
-            <Badge variant="secondary" className="h-6 gap-1">
+            <Badge
+              variant="outline"
+              className="h-6 gap-1 rounded-none border-border/80 bg-background px-2 font-mono text-[10px] uppercase tracking-wider text-foreground"
+            >
               {marginableFilter === 'true' ? 'Marginable' : 'Not Marginable'}
               <button
+                type="button"
+                aria-label="Remove marginable filter"
                 onClick={() => dispatch(setMarginableFilter(''))}
-                className="ml-1"
+                className="ml-1 text-muted-foreground hover:text-foreground"
               >
                 <X className="w-3 h-3" />
               </button>
             </Badge>
           )}
           {shortableFilter && (
-            <Badge variant="secondary" className="h-6 gap-1">
+            <Badge
+              variant="outline"
+              className="h-6 gap-1 rounded-none border-border/80 bg-background px-2 font-mono text-[10px] uppercase tracking-wider text-foreground"
+            >
               {shortableFilter === 'true' ? 'Shortable' : 'Not Shortable'}
               <button
+                type="button"
+                aria-label="Remove shortable filter"
                 onClick={() => dispatch(setShortableFilter(''))}
-                className="ml-1"
+                className="ml-1 text-muted-foreground hover:text-foreground"
               >
                 <X className="w-3 h-3" />
               </button>
             </Badge>
           )}
           {fractionableFilter && (
-            <Badge variant="secondary" className="h-6 gap-1">
+            <Badge
+              variant="outline"
+              className="h-6 gap-1 rounded-none border-border/80 bg-background px-2 font-mono text-[10px] uppercase tracking-wider text-foreground"
+            >
               {fractionableFilter === 'true'
                 ? 'Fractionable'
                 : 'Not Fractionable'}
               <button
+                type="button"
+                aria-label="Remove fractionable filter"
                 onClick={() => dispatch(setFractionableFilter(''))}
-                className="ml-1"
+                className="ml-1 text-muted-foreground hover:text-foreground"
               >
                 <X className="w-3 h-3" />
               </button>

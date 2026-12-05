@@ -229,9 +229,9 @@ const PriceChartPanel: React.FC<PriceChartPanelProps> = memo(
           const html = priceItems
             .map(
               ({ label, value }) =>
-                `<div class="flex items-baseline gap-1">
-                 <span class="text-muted-foreground font-semibold">${label}</span>
-                 <span class="font-mono ${label === 'C' ? (isUp ? 'text-success' : 'text-destructive') : 'text-foreground'}">${value}</span>
+                `<div class="inline-flex items-baseline gap-1">
+                 <span class="text-muted-foreground/80 font-medium">${label}</span>
+                 <span class="font-mono tabular-nums ${label === 'C' ? (isUp ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-rose-600 dark:text-rose-400 font-semibold') : 'text-foreground'}">${value}</span>
                </div>`
             )
             .join('');
@@ -241,9 +241,9 @@ const PriceChartPanel: React.FC<PriceChartPanelProps> = memo(
           }
         } else if ('value' in data) {
           const value = (data as LineData).value;
-          const html = `<div class="flex items-baseline gap-1">
-            <span class="text-muted-foreground font-semibold">Value</span>
-            <span class="font-mono text-foreground">${value.toFixed(2)}</span>
+          const html = `<div class="inline-flex items-baseline gap-1">
+            <span class="text-muted-foreground/80 font-medium">Value</span>
+            <span class="font-mono tabular-nums text-foreground">${value.toFixed(2)}</span>
           </div>`;
           if (priceSection.innerHTML !== html) {
             priceSection.innerHTML = html;
@@ -404,17 +404,17 @@ const PriceChartPanel: React.FC<PriceChartPanelProps> = memo(
         const removeIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
 
         overlayItems.push(`
-            <div class="inline-flex items-center gap-1.5 group/ind px-1.5 py-0.5 rounded hover:bg-muted/50 transition-colors pointer-events-auto">
-              <span class="font-medium text-foreground">${displayLabel}</span>
+            <div class="inline-flex items-center gap-1.5 group/ind px-1 py-0.5 rounded-none hover:bg-muted/40 transition-colors pointer-events-auto">
+              <span class="font-medium text-foreground/90">${displayLabel}</span>
               ${valueHtml}
-              <div class="flex items-center opacity-0 group-hover/ind:opacity-100 transition-opacity ml-1">
-                <button 
-                  class="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors cursor-pointer" 
+              <div class="flex items-center opacity-0 group-hover/ind:opacity-100 transition-opacity ml-0.5">
+                <button
+                  class="p-0.5 rounded-none text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                   data-config-id="${instance.instanceId}"
                   title="Configure ${displayLabel}"
                 >${settingsIconSvg}</button>
-                <button 
-                  class="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors cursor-pointer" 
+                <button
+                  class="p-0.5 rounded-none text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
                   data-remove-id="${instance.instanceId}"
                   title="Remove ${displayLabel}"
                 >${removeIconSvg}</button>
@@ -492,22 +492,22 @@ const PriceChartPanel: React.FC<PriceChartPanelProps> = memo(
         rect.height > 0 ? rect.height : containerEl.clientHeight || 400;
       chart.applyOptions({ width, height });
 
-      // Create legend with reusable DOM structure
+      // Create borderless transparent HUD legend (Signal-First Quant)
       const legendContainer = document.createElement('div');
       legendContainer.className =
-        'absolute px-3 py-2 border rounded-md top-2 left-2 bg-background/80 backdrop-blur-md border-border/50 shadow-sm transition-all duration-200 select-none pointer-events-none z-20';
+        'absolute z-20 px-1 py-0.5 pointer-events-none select-none top-2 left-3 bg-transparent text-[10.5px] font-mono tracking-tight';
 
       // OHLC section - reuse element
       const priceSection = document.createElement('div');
       priceSection.className =
-        'flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium';
+        'flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] font-mono tabular-nums';
       legendContainer.appendChild(priceSection);
       priceSectionRef.current = priceSection;
 
       // Overlay indicators section - inside the legend but as a separate row
       const overlaySection = document.createElement('div');
       overlaySection.className =
-        'flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-xs border-t border-border/50 pt-1.5 empty:hidden';
+        'flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5 text-[10.5px] font-mono tabular-nums empty:hidden';
       overlaySection.style.display = 'none';
       legendContainer.appendChild(overlaySection);
       overlaySectionRef.current = overlaySection;
@@ -964,9 +964,11 @@ const PriceChartPanel: React.FC<PriceChartPanelProps> = memo(
     return (
       <div ref={mainChartContainerRef} className="relative w-full h-full group">
         {isLoadingMore && !autoRefresh && (
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 bg-background/80 backdrop-blur px-4 py-2 rounded-full border border-border shadow-lg flex items-center gap-2">
-            <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-            <span className="text-xs font-medium">Loading history...</span>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 bg-background px-3 py-1.5 rounded-none border border-border flex items-center gap-2">
+            <div className="w-3.5 h-3.5 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
+            <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+              Loading history...
+            </span>
           </div>
         )}
       </div>

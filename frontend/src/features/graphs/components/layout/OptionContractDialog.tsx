@@ -6,7 +6,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Badge } from '@/components/ui/badge';
 import type { OptionContract } from '@/types/common-types';
 import OptionMiniChart from './OptionMiniChart';
 import { fmtDollar, getSpreadInfo } from '../../lib/optionFormat';
@@ -52,18 +51,18 @@ const OptionContractDialog: React.FC<OptionContractDialogProps> = ({
     {
       label: 'Bid',
       value: fmtDollar(contract.bid),
-      accent: 'text-emerald-500 dark:text-emerald-400',
+      accent: 'text-emerald-600 dark:text-emerald-400',
     },
     {
       label: 'Ask',
       value: fmtDollar(contract.ask),
-      accent: 'text-rose-500 dark:text-rose-400',
+      accent: 'text-rose-600 dark:text-rose-400',
     },
     { label: 'Mark', value: fmtDollar(mark) },
     {
       label: 'Volume',
       value: volume ? volume.toLocaleString() : '—',
-      accent: 'text-amber-500',
+      accent: 'text-amber-600 dark:text-amber-400',
     },
     {
       label: 'Open Int',
@@ -75,7 +74,10 @@ const OptionContractDialog: React.FC<OptionContractDialogProps> = ({
     {
       label: 'Delta',
       value: contract.delta != null ? contract.delta.toFixed(3) : '—',
-      color: (contract.delta ?? 0) >= 0 ? 'text-emerald-500' : 'text-rose-500',
+      color:
+        (contract.delta ?? 0) >= 0
+          ? 'text-emerald-600 dark:text-emerald-400'
+          : 'text-rose-600 dark:text-rose-400',
     },
     {
       label: 'Gamma',
@@ -85,7 +87,7 @@ const OptionContractDialog: React.FC<OptionContractDialogProps> = ({
     {
       label: 'Theta',
       value: contract.theta != null ? contract.theta.toFixed(3) : '—',
-      color: 'text-amber-500',
+      color: 'text-amber-600 dark:text-amber-400',
     },
     {
       label: 'IV',
@@ -99,32 +101,28 @@ const OptionContractDialog: React.FC<OptionContractDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[680px] max-h-[90vh] overflow-y-auto gap-0 p-0 rounded-xl border border-border/80 bg-card/95 backdrop-blur-md">
-        <DialogHeader className="px-4 py-3 border-b border-border/40 bg-muted/20 space-y-1 text-left">
-          <DialogTitle className="flex flex-wrap items-center gap-2 text-sm font-mono font-bold uppercase tracking-wider">
-            <Badge
-              variant="outline"
-              className={`text-[10px] px-2 py-0.5 rounded-md font-mono font-bold ${
+      <DialogContent className="sm:max-w-[680px] max-h-[90vh] overflow-y-auto gap-0 p-0 rounded-none border border-border bg-background shadow-none">
+        <DialogHeader className="px-4 py-3 border-b border-border/80 bg-background space-y-1 text-left">
+          <DialogTitle className="flex flex-wrap items-center gap-2 text-sm font-mono font-bold uppercase tracking-wider text-foreground">
+            <span
+              className={`inline-flex items-center px-1.5 py-0.5 border rounded-none text-[10px] font-mono font-bold ${
                 isCall
-                  ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30 dark:text-emerald-400'
-                  : 'bg-chart-4/15 text-chart-4 border-chart-4/30 dark:text-chart-4'
+                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                  : 'bg-chart-4/10 text-chart-4 border-chart-4/30'
               }`}
             >
               {contract.option_type.toUpperCase()}
-            </Badge>
+            </span>
             <span className="tabular-nums">
               {contract.underlying} ${contract.strike.toFixed(2)}
             </span>
             {isITM && (
-              <Badge
-                variant="outline"
-                className="text-[9px] h-4 px-1 uppercase font-bold text-amber-500 border-amber-500/40 bg-amber-500/10"
-              >
+              <span className="inline-flex items-center px-1.5 py-0.5 border rounded-none text-[9px] uppercase font-bold text-amber-600 dark:text-amber-400 border-amber-500/40 bg-amber-500/10">
                 ITM
-              </Badge>
+              </span>
             )}
           </DialogTitle>
-          <DialogDescription className="font-mono text-[10px] uppercase tracking-wider">
+          <DialogDescription className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
             {contract.symbol} • Expires {contract.expiration}
             {moneyness != null
               ? ` • ${moneyness >= 0 ? '+' : ''}${moneyness.toFixed(1)}% from spot`
@@ -132,18 +130,16 @@ const OptionContractDialog: React.FC<OptionContractDialogProps> = ({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="p-4 space-y-4">
-          <div className="rounded-xl border border-border/60 bg-card/40 overflow-hidden">
-            <div className="px-3 py-2 border-b border-border/40 bg-muted/20 flex items-center justify-between">
+        <div className="p-4 space-y-3 bg-background">
+          {/* Chart Container */}
+          <div className="rounded-none border border-border/80 bg-background overflow-hidden">
+            <div className="px-3 py-1.5 border-b border-border/80 bg-background flex items-center justify-between">
               <span className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-widest">
                 Price history
               </span>
-              <Badge
-                variant="secondary"
-                className="text-[8px] h-4 bg-amber-500/10 text-amber-500 border-amber-500/20 px-1.5 rounded-md"
-              >
+              <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                 15m delayed
-              </Badge>
+              </span>
             </div>
             <OptionMiniChart
               assetId={assetId}
@@ -154,12 +150,10 @@ const OptionContractDialog: React.FC<OptionContractDialogProps> = ({
             />
           </div>
 
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+          {/* Snapshot Grid */}
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-px bg-border/80 border border-border/80">
             {snapshot.map(({ label, value, accent }) => (
-              <div
-                key={label}
-                className="rounded-xl border border-border/60 bg-background/60 p-2.5 text-center"
-              >
+              <div key={label} className="bg-background p-2.5 text-center">
                 <div className="text-[9px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-0.5">
                   {label}
                 </div>
@@ -172,13 +166,14 @@ const OptionContractDialog: React.FC<OptionContractDialogProps> = ({
             ))}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {/* Spread & Vol/OI Row */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-border/80 border border-border/80">
             <div
-              className={`flex items-center justify-between rounded-xl border border-border/60 p-2.5 ${spread.bg}`}
+              className={`flex items-center justify-between p-2.5 bg-background ${spread.bg}`}
             >
               <div className="flex items-center gap-2">
                 <span
-                  className={`inline-block w-2.5 h-2.5 rounded-full ${spread.color.replace('text-', 'bg-')}`}
+                  className={`inline-block w-2 h-2 rounded-none ${spread.color.replace('text-', 'bg-')}`}
                 />
                 <div>
                   <div className="text-[9px] font-mono font-bold uppercase tracking-widest text-muted-foreground">
@@ -206,10 +201,8 @@ const OptionContractDialog: React.FC<OptionContractDialogProps> = ({
             </div>
 
             <div
-              className={`flex items-center justify-between rounded-xl border border-border/60 p-2.5 ${
-                volOiRatio != null && volOiRatio > 1.5
-                  ? 'bg-amber-500/10 border-amber-500/30'
-                  : 'bg-background/60'
+              className={`flex items-center justify-between p-2.5 bg-background ${
+                volOiRatio != null && volOiRatio > 1.5 ? 'bg-amber-500/10' : ''
               }`}
             >
               <div>
@@ -220,7 +213,7 @@ const OptionContractDialog: React.FC<OptionContractDialogProps> = ({
                   {volOiRatio != null ? `${volOiRatio.toFixed(2)}x` : '—'}
                 </div>
               </div>
-              <div className="text-right text-[9.5px] font-mono text-muted-foreground">
+              <div className="text-right text-[9.5px] font-mono tabular-nums text-muted-foreground">
                 <div>Vol: {volume ? volume.toLocaleString() : '—'}</div>
                 <div>
                   OI: {openInterest ? openInterest.toLocaleString() : '—'}
@@ -229,17 +222,15 @@ const OptionContractDialog: React.FC<OptionContractDialogProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-4 gap-2">
+          {/* Greeks Grid */}
+          <div className="grid grid-cols-4 gap-px bg-border/80 border border-border/80">
             {greeks.map(({ label, value, color }) => (
-              <div
-                key={label}
-                className="px-2 py-2 text-center border border-border/50 rounded-lg bg-muted/20"
-              >
-                <div className="text-[8px] font-mono font-bold uppercase tracking-widest text-muted-foreground/70 mb-0.5">
+              <div key={label} className="px-2 py-2 text-center bg-background">
+                <div className="text-[8.5px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-0.5">
                   {label}
                 </div>
                 <div
-                  className={`text-[10.5px] font-mono font-bold tabular-nums ${color}`}
+                  className={`text-[11px] font-mono font-bold tabular-nums ${color}`}
                 >
                   {value}
                 </div>
@@ -247,7 +238,7 @@ const OptionContractDialog: React.FC<OptionContractDialogProps> = ({
             ))}
           </div>
 
-          <p className="text-[9px] font-mono text-center text-muted-foreground/70 uppercase tracking-wider">
+          <p className="text-[9px] font-mono text-center text-muted-foreground/70 uppercase tracking-wider pt-0.5">
             Information only — this app does not support options trading.
           </p>
         </div>

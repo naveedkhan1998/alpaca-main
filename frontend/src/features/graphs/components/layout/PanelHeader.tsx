@@ -19,12 +19,12 @@ const PanelHeader: React.FC<PanelHeaderProps> = ({
 }) => {
   if (minimal && onClose) {
     return (
-      <div className="sticky z-20 flex justify-end mr-2 top-2">
+      <div className="sticky z-20 flex justify-end mr-2 top-1.5">
         <Button
           variant="ghost"
           size="sm"
           onClick={onClose}
-          className="p-0 transition-all border rounded-lg shadow-lg w-7 h-7 bg-background/80 hover:bg-destructive/90 hover:text-destructive-foreground border-border/40 backdrop-blur-sm hover:scale-110"
+          className="p-0 transition-colors rounded-none w-6 h-6 text-muted-foreground hover:text-foreground hover:bg-transparent"
           aria-label={`Hide ${title.toLowerCase()}`}
         >
           <X className="w-3.5 h-3.5" />
@@ -37,16 +37,16 @@ const PanelHeader: React.FC<PanelHeaderProps> = ({
   return (
     <div
       className={`flex items-center justify-between ${
-        dense ? 'px-3 py-2.5' : 'px-4 py-3'
-      } border-b border-border/40 bg-gradient-to-r from-muted/30 via-muted/20 to-muted/30 backdrop-blur-sm`}
+        dense ? 'h-7 px-3' : 'h-9 px-3.5'
+      } border-b border-border/80 bg-background`}
     >
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2">
         {icon ? (
-          <div className="flex items-center justify-center w-8 h-8 border rounded-lg shadow-sm bg-gradient-to-br from-primary/20 via-primary/10 to-transparent border-primary/20">
+          <span className="text-muted-foreground flex items-center">
             {icon}
-          </div>
+          </span>
         ) : null}
-        <span className="text-sm font-bold tracking-tight text-foreground">
+        <span className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-foreground">
           {title}
         </span>
       </div>
@@ -55,10 +55,10 @@ const PanelHeader: React.FC<PanelHeaderProps> = ({
           variant="ghost"
           size="sm"
           onClick={onClose}
-          className="w-8 h-8 p-0 transition-colors rounded-lg hover:bg-destructive/10 hover:text-destructive"
+          className="w-6 h-6 p-0 transition-colors rounded-none text-muted-foreground hover:text-destructive hover:bg-transparent"
           aria-label={`Hide ${title.toLowerCase()}`}
         >
-          <X className="w-4 h-4" />
+          <X className="w-3.5 h-3.5" />
         </Button>
       ) : null}
     </div>

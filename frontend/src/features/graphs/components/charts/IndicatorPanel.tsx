@@ -130,10 +130,10 @@ const IndicatorPanel: React.FC<IndicatorPanelProps> = memo(
           setTimeScale(chart.timeScale());
         }
 
-        // Create legend container
+        // Create borderless transparent HUD legend (Signal-First Quant)
         const legend = document.createElement('div');
         legend.className =
-          'absolute z-10 flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 text-xs font-medium border rounded-md shadow-sm top-2 left-2 bg-background/80 backdrop-blur-md border-border/50 transition-all duration-200 empty:hidden pointer-events-none select-none';
+          'absolute z-10 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 px-1 py-0.5 font-mono text-[10.5px] tabular-nums empty:hidden pointer-events-none select-none top-1.5 left-3 bg-transparent';
         containerEl.appendChild(legend);
         legendRef.current = legend;
 
@@ -212,10 +212,10 @@ const IndicatorPanel: React.FC<IndicatorPanelProps> = memo(
               Math.abs(val) < 1 ? val.toFixed(4) : val.toFixed(2);
 
             parts.push(
-              `<div class="flex items-center gap-1.5">
+              `<div class="flex items-center gap-1">
                  <div class="w-1.5 h-1.5 rounded-full" style="background-color: ${color}"></div>
-                 <span class="text-muted-foreground">${label}:</span>
-                 <span class="font-mono text-foreground" style="color: ${color}">${formattedVal}</span>
+                 <span class="text-muted-foreground/80">${label}</span>
+                 <span class="font-mono tabular-nums font-medium" style="color: ${color}">${formattedVal}</span>
                </div>`
             );
           }
@@ -524,10 +524,10 @@ const IndicatorPanel: React.FC<IndicatorPanelProps> = memo(
             const formattedVal =
               Math.abs(value) < 1 ? value.toFixed(4) : value.toFixed(2);
             parts.push(
-              `<div class="flex items-center gap-1.5">
+              `<div class="flex items-center gap-1">
                  <div class="w-1.5 h-1.5 rounded-full" style="background-color: ${color}"></div>
-                 <span class="text-muted-foreground">${label}:</span>
-                 <span class="font-mono text-foreground" style="color: ${color}">${formattedVal}</span>
+                 <span class="text-muted-foreground/80">${label}</span>
+                 <span class="font-mono tabular-nums font-medium" style="color: ${color}">${formattedVal}</span>
                </div>`
             );
           }
@@ -601,21 +601,24 @@ const IndicatorPanel: React.FC<IndicatorPanelProps> = memo(
     // Error state
     if (error) {
       return (
-        <div className="relative flex items-center justify-center w-full h-full border rounded-lg bg-card">
-          <div className="text-sm text-destructive">{error}</div>
+        <div className="relative flex items-center justify-center w-full h-full border-t border-border/80 rounded-none bg-background">
+          <div className="text-xs font-mono uppercase tracking-wider text-destructive">
+            {error}
+          </div>
         </div>
       );
     }
 
     return (
-      <div className="relative w-full h-full overflow-hidden group">
+      <div className="relative w-full h-full overflow-hidden group bg-background">
         {/* Control buttons - visible on hover */}
-        <div className="absolute z-20 flex items-center gap-1 transition-opacity opacity-0 top-2 right-2 group-hover:opacity-100">
+        <div className="absolute z-20 flex items-center gap-0.5 transition-opacity opacity-0 top-1.5 right-2 group-hover:opacity-100 bg-background border border-border/80 rounded-none">
           <Button
             variant="ghost"
             size="icon"
-            className="w-6 h-6 bg-card/80 hover:bg-card"
+            className="w-6 h-6 rounded-none text-muted-foreground hover:text-foreground hover:bg-muted/40"
             onClick={() => openConfig(instance.instanceId)}
+            aria-label={`Configure ${displayLabel}`}
           >
             <HiCog className="w-3.5 h-3.5" />
           </Button>
@@ -623,8 +626,9 @@ const IndicatorPanel: React.FC<IndicatorPanelProps> = memo(
             <Button
               variant="ghost"
               size="icon"
-              className="w-6 h-6 bg-card/80 hover:bg-card"
+              className="w-6 h-6 rounded-none text-muted-foreground hover:text-foreground hover:bg-muted/40"
               onClick={() => onToggleVisibility(instance.instanceId)}
+              aria-label={`Toggle ${displayLabel} visibility`}
             >
               {instance.visible ? (
                 <HiEye className="w-3.5 h-3.5" />
@@ -637,8 +641,9 @@ const IndicatorPanel: React.FC<IndicatorPanelProps> = memo(
             <Button
               variant="ghost"
               size="icon"
-              className="w-6 h-6 bg-card/80 hover:bg-card hover:text-destructive"
+              className="w-6 h-6 rounded-none text-muted-foreground hover:text-destructive hover:bg-muted/40"
               onClick={() => onRemove(instance.instanceId)}
+              aria-label={`Remove ${displayLabel}`}
             >
               <HiX className="w-3.5 h-3.5" />
             </Button>

@@ -20,23 +20,31 @@ const ErrorScreen = ({
 }: ErrorScreenProps) => {
   return (
     <div className="flex items-center justify-center h-[100dvh] bg-background px-4">
-      <div className="w-full max-w-sm text-center">
-        <div className="flex items-center justify-center w-12 h-12 mx-auto rounded-full bg-destructive/10">
-          <AlertTriangle className="w-6 h-6 text-destructive" />
+      <div className="w-full max-w-md p-6 text-center border rounded-none bg-background border-border">
+        <div className="flex items-center justify-center w-14 h-14 mx-auto border rounded-none bg-destructive/10 border-destructive/25">
+          <AlertTriangle className="w-7 h-7 text-destructive" />
         </div>
 
-        <h1 className="mt-4 text-lg font-semibold">{title}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{description}</p>
+        <h1 className="mt-5 text-sm font-mono font-bold uppercase tracking-wider text-foreground">
+          {title}
+        </h1>
+        <p className="mt-2 text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+          {description}
+        </p>
 
-        <div className="flex flex-col gap-2 mt-6">
+        <div className="flex flex-col gap-2 mt-6 sm:flex-row">
           <Button
             onClick={onPrimaryAction}
-            className="flex items-center justify-center"
+            className="flex-1 rounded-none border border-foreground font-mono uppercase tracking-wider text-xs shadow-none"
           >
             <RefreshCw className="w-4 h-4 mr-2" />
             {primaryLabel}
           </Button>
-          <Button variant="outline" onClick={onSecondaryAction}>
+          <Button
+            variant="outline"
+            onClick={onSecondaryAction}
+            className="flex-1 rounded-none border border-border font-mono uppercase tracking-wider text-xs shadow-none"
+          >
             <ArrowLeft className="w-4 h-4 mr-2" />
             {secondaryLabel}
           </Button>
