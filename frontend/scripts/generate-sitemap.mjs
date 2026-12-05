@@ -1,7 +1,7 @@
 // Simple sitemap and robots generator without external deps
 // Reads VITE_SITE_URL if set, otherwise falls back to window-like origin default
 import { writeFile, mkdir } from 'node:fs/promises';
-import { resolve, dirname } from 'node:path';
+import { resolve } from 'node:path';
 
 const SITE_URL = (
   process.env.VITE_SITE_URL || 'https://alpaca.mnaveedk.com'
@@ -42,6 +42,7 @@ async function ensureDir(path) {
 }
 
 async function generateSitemap() {
+  const lastmod = new Date().toISOString().split('T')[0];
   const urls = PUBLIC_ROUTES.map(route => {
     const loc = `${SITE_URL}${route}`;
     let changefreq = 'monthly';
@@ -53,7 +54,7 @@ async function generateSitemap() {
       changefreq = 'yearly';
       priority = '0.4';
     }
-    return `  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+    return `  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
   }).join('\n');
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;

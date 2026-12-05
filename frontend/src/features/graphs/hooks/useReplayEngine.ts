@@ -238,9 +238,9 @@ export function useReplayEngine({
     const isBullish = close >= open;
     const progress = animationProgress;
 
-    let animatedHigh = open;
-    let animatedLow = open;
-    let animatedClose = open;
+    let animatedHigh: number;
+    let animatedLow: number;
+    let animatedClose: number;
 
     if (isBullish) {
       if (progress < 0.3) {

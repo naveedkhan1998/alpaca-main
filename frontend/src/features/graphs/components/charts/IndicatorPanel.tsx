@@ -358,8 +358,7 @@ const IndicatorPanel: React.FC<IndicatorPanelProps> = memo(
         const seriesKey = outputDef?.key || 'value';
 
         let series = seriesRefs.current.get(seriesKey) as
-          | ISeriesApi<'Line'>
-          | undefined;
+          ISeriesApi<'Line'> | undefined;
         const color =
           (instance.config.color as string) ||
           outputDef?.defaultColor ||

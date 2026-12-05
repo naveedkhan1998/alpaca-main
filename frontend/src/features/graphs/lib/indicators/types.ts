@@ -89,10 +89,7 @@ export interface BooleanParameter extends BaseParameter {
 
 /** Union of all parameter types */
 export type IndicatorParameter =
-  | NumericParameter
-  | ColorParameter
-  | SelectParameter
-  | BooleanParameter;
+  NumericParameter | ColorParameter | SelectParameter | BooleanParameter;
 
 // ============================================================================
 // Output Series Definitions
