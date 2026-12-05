@@ -14,7 +14,6 @@ import {
   setReplayEnabled,
 } from '../../graphSlice';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import {
   DropdownMenu,
@@ -32,7 +31,6 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import {
-  Clock,
   BarChart2,
   BarChart,
   AreaChart,
@@ -56,23 +54,23 @@ const chartTypeOptions: {
   {
     value: 'Candlestick',
     label: 'Candlesticks',
-    icon: <BarChart2 className="w-4 h-4" />,
+    icon: <BarChart2 className="w-3.5 h-3.5" />,
   },
-  { value: 'Line', label: 'Line', icon: <LineChart className="w-4 h-4" /> },
+  { value: 'Line', label: 'Line', icon: <LineChart className="w-3.5 h-3.5" /> },
   {
     value: 'Area',
     label: 'Area',
-    icon: <AreaChart className="w-4 h-4" />,
+    icon: <AreaChart className="w-3.5 h-3.5" />,
   },
   {
     value: 'Bar',
     label: 'Bars',
-    icon: <BarChart className="w-4 h-4" />,
+    icon: <BarChart className="w-3.5 h-3.5" />,
   },
   {
     value: 'Baseline',
     label: 'Baseline',
-    icon: <Activity className="w-4 h-4" />,
+    icon: <Activity className="w-3.5 h-3.5" />,
   },
 ];
 
@@ -80,19 +78,19 @@ const presetOptions = [
   {
     id: 'classic',
     label: 'Classic',
-    icon: <BarChart2 className="w-4 h-4" />,
+    icon: <BarChart2 className="w-3.5 h-3.5" />,
     description: 'Candlesticks + Volume',
   },
   {
     id: 'clean',
     label: 'Clean',
-    icon: <LineChart className="w-4 h-4" />,
+    icon: <LineChart className="w-3.5 h-3.5" />,
     description: 'Line chart only',
   },
   {
     id: 'baseline',
     label: 'Baseline',
-    icon: <Activity className="w-4 h-4" />,
+    icon: <Activity className="w-3.5 h-3.5" />,
     description: 'Baseline chart',
   },
 ];
@@ -133,223 +131,239 @@ export default function ChartToolbar() {
     dispatch(setAutoRefresh(value));
   };
 
+  const activeChartType = chartTypeOptions.find(t => t.value === chartType);
+
   return (
-    <>
-      <div className="flex items-center gap-2 p-2 px-4 overflow-x-auto border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        {/* Left Group: View Controls */}
-        <div className="flex items-center gap-1">
-          {/* Presets Dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 px-2 gap-1.5 text-muted-foreground hover:text-foreground"
+    <div className="flex items-center h-8 gap-3 px-3 overflow-x-auto scrollbar-hidden border-b border-border/80 bg-background">
+      {/* Left Group: Presets & Chart Style */}
+      <div className="flex items-center h-full gap-2.5 shrink-0">
+        {/* Presets Dropdown */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className="inline-flex items-center h-full gap-1 rounded-none text-[10.5px] font-mono uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              aria-label="Quick presets"
+            >
+              <LayoutTemplate className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">Presets</span>
+              <ChevronDown className="w-3 h-3 opacity-60" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="start"
+            className="w-52 rounded-none border-border bg-background shadow-none"
+          >
+            <DropdownMenuLabel className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+              Quick Presets
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator className="bg-border/80" />
+            {presetOptions.map(preset => (
+              <DropdownMenuItem
+                key={preset.id}
+                onClick={() =>
+                  applyPreset(preset.id as 'classic' | 'clean' | 'baseline')
+                }
+                className="flex items-center gap-2 rounded-none font-mono"
               >
-                <LayoutTemplate className="w-4 h-4" />
-                <HiChevronDown className="w-3 h-3 opacity-50" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-48">
-              <DropdownMenuLabel>Quick Presets</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {presetOptions.map(preset => (
-                <DropdownMenuItem
-                  key={preset.id}
-                  onClick={() =>
-                    applyPreset(preset.id as 'classic' | 'clean' | 'baseline')
-                  }
-                  className="flex items-center gap-2"
-                >
-                  {preset.icon}
-                  <div className="flex flex-col">
-                    <span className="text-sm font-medium">{preset.label}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {preset.description}
-                    </span>
-                  </div>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+                {preset.icon}
+                <div className="flex flex-col">
+                  <span className="text-xs font-semibold">{preset.label}</span>
+                  <span className="text-[10px] text-muted-foreground">
+                    {preset.description}
+                  </span>
+                </div>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
 
-          <div className="w-px h-4 bg-border/50 mx-1" />
+        <Separator
+          orientation="vertical"
+          className="h-3.5 bg-border/70 shrink-0"
+        />
 
-          {/* Timeframe Dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 px-2 gap-1.5 font-medium"
+        {/* Chart Style Dropdown */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className="inline-flex items-center h-full gap-1.5 rounded-none text-[10.5px] font-mono font-medium uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              aria-label="Chart style"
+            >
+              {activeChartType?.icon}
+              <span className="hidden sm:inline">{activeChartType?.label}</span>
+              <ChevronDown className="w-3 h-3 opacity-60" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="start"
+            className="w-44 rounded-none border-border bg-background shadow-none font-mono"
+          >
+            <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              Chart Style
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator className="bg-border/80" />
+            {chartTypeOptions.map(type => (
+              <DropdownMenuItem
+                key={type.value}
+                onClick={() => dispatch(setChartType(type.value))}
+                className={`flex items-center gap-2 rounded-none text-xs ${
+                  chartType === type.value
+                    ? 'bg-muted text-foreground font-bold'
+                    : ''
+                }`}
               >
-                <Clock className="w-4 h-4 text-muted-foreground" />
-                <span className="text-xs">
-                  {timeframeOptions.find(t => t.value === timeframe)?.label ||
-                    `${timeframe}m`}
-                </span>
-                <ChevronDown className="w-3 h-3 opacity-50" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-32">
-              <DropdownMenuLabel>Timeframe</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {timeframeOptions.map(tf => (
-                <DropdownMenuItem
-                  key={tf.value}
-                  onClick={() => dispatch(setTimeframe(tf.value))}
-                  className={timeframe === tf.value ? 'bg-accent' : ''}
-                >
-                  {tf.label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+                {type.icon}
+                {type.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
 
-          {/* Chart Style Dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 px-2 gap-1.5">
-                {chartTypeOptions.find(t => t.value === chartType)?.icon}
-                <span className="hidden text-xs font-medium sm:inline">
-                  {chartTypeOptions.find(t => t.value === chartType)?.label}
-                </span>
-                <ChevronDown className="w-3 h-3 opacity-50" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-40">
-              <DropdownMenuLabel>Chart Style</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {chartTypeOptions.map(type => (
-                <DropdownMenuItem
-                  key={type.value}
-                  onClick={() => dispatch(setChartType(type.value))}
-                  className={chartType === type.value ? 'bg-accent' : ''}
-                >
-                  {type.icon}
-                  {type.label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+      <Separator
+        orientation="vertical"
+        className="h-3.5 bg-border/70 shrink-0"
+      />
 
-        <div className="w-px h-4 bg-border/50 mx-1" />
+      {/* Indicators Button */}
+      <button
+        type="button"
+        className="inline-flex items-center h-full gap-1.5 rounded-none text-[10.5px] font-mono font-medium uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors shrink-0 cursor-pointer"
+        onClick={openSelector}
+      >
+        <FunctionSquare className="w-3.5 h-3.5 text-foreground/80" />
+        <span className="hidden sm:inline">Indicators</span>
+        {instances.length > 0 && (
+          <span className="text-[10px] font-mono font-bold tabular-nums text-foreground">
+            {instances.length}
+          </span>
+        )}
+      </button>
 
-        {/* Center/Right Group: Analysis */}
-        <div className="flex items-center gap-1">
-          {/* Indicators Button */}
+      {/* Spacer pushes timeframe & settings to the right */}
+      <div className="flex-1 min-w-[8px]" />
+
+      {/* Timeframe Strip (borderless ghost switches with crisp bottom underline) */}
+      <div
+        className="flex items-center h-full gap-2.5 shrink-0"
+        role="group"
+        aria-label="Chart timeframe"
+      >
+        {timeframeOptions.map(tf => {
+          const active = timeframe === tf.value;
+          return (
+            <button
+              key={tf.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => dispatch(setTimeframe(tf.value))}
+              className={`h-full px-0.5 rounded-none text-[10.5px] font-mono uppercase tracking-wider border-b-2 transition-colors cursor-pointer ${
+                active
+                  ? 'border-foreground text-foreground font-bold'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {tf.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <Separator
+        orientation="vertical"
+        className="h-3.5 bg-border/70 shrink-0"
+      />
+
+      {/* Settings Popover */}
+      <Popover>
+        <PopoverTrigger asChild>
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 px-2 gap-1.5 relative text-muted-foreground hover:text-foreground"
-            onClick={openSelector}
+            className="h-7 w-7 p-0 rounded-none hover:bg-transparent text-muted-foreground hover:text-foreground transition-colors shrink-0"
+            aria-label="Settings"
           >
-            <FunctionSquare className="w-4 h-4" />
-            <span className="hidden text-xs font-medium sm:inline">
-              Indicators
-            </span>
-            {instances.length > 0 && (
-              <Badge
-                variant="secondary"
-                className="absolute -top-1 -right-1 h-4 w-4 p-0 text-[10px] flex items-center justify-center bg-primary text-primary-foreground shadow-sm"
-              >
-                {instances.length}
-              </Badge>
-            )}
+            <Settings2 className="w-3.5 h-3.5" />
           </Button>
-
-          {/* Settings Popover */}
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 px-2 gap-1.5 text-muted-foreground hover:text-foreground"
-              >
-                <Settings2 className="w-4 h-4" />
-                <span className="hidden text-xs font-medium sm:inline">
-                  Settings
-                </span>
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent align="end" className="w-60">
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <h4 className="font-medium text-sm text-muted-foreground">
-                    Display
-                  </h4>
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="show-volume" className="text-sm">
-                      Show Volume
-                    </Label>
-                    <Switch
-                      id="show-volume"
-                      checked={showVolume}
-                      onCheckedChange={show => dispatch(setShowVolume(show))}
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <h4 className="font-medium text-sm text-muted-foreground">
-                    Features
-                  </h4>
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="candle-replay" className="text-sm">
-                      Candle Replay
-                    </Label>
-                    <Switch
-                      id="candle-replay"
-                      checked={replayEnabled}
-                      onCheckedChange={value =>
-                        dispatch(setReplayEnabled(value))
-                      }
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="auto-refresh" className="text-sm">
-                      Live Data
-                    </Label>
-                    <Switch
-                      id="auto-refresh"
-                      checked={autoRefresh}
-                      onCheckedChange={handleAutoRefreshChange}
-                    />
-                  </div>
-                </div>
-
-                {instances.length > 0 && (
-                  <>
-                    <Separator />
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={clearAll}
-                      className="w-full"
-                    >
-                      Clear All Indicators
-                    </Button>
-                  </>
-                )}
+        </PopoverTrigger>
+        <PopoverContent
+          align="end"
+          className="w-56 p-3 rounded-none shadow-none border border-border bg-background"
+        >
+          <div className="space-y-3">
+            <h4 className="text-[10px] font-mono uppercase font-bold tracking-wider text-muted-foreground border-b border-border/80 pb-1.5">
+              Display
+            </h4>
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <Label
+                  htmlFor="show-volume"
+                  className="text-xs font-mono text-foreground"
+                >
+                  Show Volume
+                </Label>
+                <Switch
+                  id="show-volume"
+                  checked={showVolume}
+                  onCheckedChange={show => dispatch(setShowVolume(show))}
+                />
               </div>
-            </PopoverContent>
-          </Popover>
-        </div>
 
-        {/* Live Data Indicator */}
-        {autoRefresh && (
-          <div className="ml-auto flex items-center gap-1.5 px-2 py-1 text-[10px] font-bold tracking-wider text-success uppercase border border-success/20 rounded-full bg-success/5">
-            <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
-            LIVE
+              <div className="flex items-center justify-between">
+                <Label
+                  htmlFor="candle-replay"
+                  className="text-xs font-mono text-foreground"
+                >
+                  Candle Replay
+                </Label>
+                <Switch
+                  id="candle-replay"
+                  checked={replayEnabled}
+                  onCheckedChange={value => dispatch(setReplayEnabled(value))}
+                />
+              </div>
+
+              <div className="flex items-center justify-between">
+                <Label
+                  htmlFor="auto-refresh"
+                  className="text-xs font-mono text-foreground"
+                >
+                  Live Data
+                </Label>
+                <Switch
+                  id="auto-refresh"
+                  checked={autoRefresh}
+                  onCheckedChange={handleAutoRefreshChange}
+                />
+              </div>
+            </div>
+
+            {instances.length > 0 && (
+              <>
+                <Separator className="bg-border/80" />
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={clearAll}
+                  className="w-full h-7 rounded-none font-mono text-[10px] uppercase tracking-wider"
+                >
+                  Clear All Indicators
+                </Button>
+              </>
+            )}
           </div>
-        )}
-      </div>
-    </>
-  );
-}
+        </PopoverContent>
+      </Popover>
 
-function HiChevronDown(props: React.SVGProps<SVGSVGElement>) {
-  return <ChevronDown {...props} />;
+      {/* Compact borderless Live indicator on mobile */}
+      {autoRefresh && (
+        <div className="sm:hidden flex items-center gap-1 text-[10px] font-mono font-bold tracking-wider text-emerald-600 dark:text-emerald-400 uppercase shrink-0">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          LIVE
+        </div>
+      )}
+    </div>
+  );
 }

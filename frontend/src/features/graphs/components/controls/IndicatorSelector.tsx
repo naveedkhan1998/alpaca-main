@@ -2,7 +2,7 @@
  * IndicatorSelector Component
  *
  * A modal-based UI for browsing, searching, and adding indicators.
- * Uses Dialog for a TradingView-style centered modal experience.
+ * Uses Dialog for a centered modal experience styled in Signal-First Quant.
  */
 
 import React, { useState, useMemo } from 'react';
@@ -15,9 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   HiSearch,
   HiPlus,
@@ -54,11 +52,11 @@ interface IndicatorSelectorProps {
 
 // Icon mapping for indicator groups
 const GROUP_ICONS: Record<string, React.ReactNode> = {
-  'Moving Averages': <HiTrendingUp className="w-4 h-4" />,
-  'Volatility Bands': <HiViewGrid className="w-4 h-4" />,
-  Momentum: <HiChartPie className="w-4 h-4" />,
-  Volatility: <HiChartSquareBar className="w-4 h-4" />,
-  Volume: <HiChartBar className="w-4 h-4" />,
+  'Moving Averages': <HiTrendingUp className="w-3.5 h-3.5" />,
+  'Volatility Bands': <HiViewGrid className="w-3.5 h-3.5" />,
+  Momentum: <HiChartPie className="w-3.5 h-3.5" />,
+  Volatility: <HiChartSquareBar className="w-3.5 h-3.5" />,
+  Volume: <HiChartBar className="w-3.5 h-3.5" />,
 };
 
 const IndicatorSelector: React.FC<IndicatorSelectorProps> = ({
@@ -127,39 +125,39 @@ const IndicatorSelector: React.FC<IndicatorSelectorProps> = ({
     return (
       <div
         key={indicator.id}
-        className={`p-3 rounded-lg border transition-colors ${
+        className={`py-2.5 px-4 border-b border-border/50 transition-colors ${
           hasInstances
-            ? 'bg-accent/50 border-primary/30'
-            : 'border-transparent hover:bg-muted/50 hover:border-border'
+            ? 'border-l-2 border-l-foreground bg-muted/20'
+            : 'hover:bg-muted/20'
         }`}
       >
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="font-medium text-sm">{indicator.name}</span>
-              <Badge variant="outline" className="text-xs px-1.5 py-0">
+            <div className="flex items-center gap-2 font-mono">
+              <span className="font-bold text-xs text-foreground">
+                {indicator.name}
+              </span>
+              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
                 {indicator.shortName}
-              </Badge>
+              </span>
               {hasInstances && (
-                <Badge
-                  variant="secondary"
-                  className="text-xs px-1.5 py-0 bg-primary text-primary-foreground"
-                >
-                  {instanceCount}
-                </Badge>
+                <span className="text-[10px] font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+                  ×{instanceCount}
+                </span>
               )}
             </div>
-            <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+            <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">
               {indicator.description}
             </p>
           </div>
           <Button
-            variant={hasInstances ? 'outline' : 'default'}
+            variant={hasInstances ? 'outline' : 'ghost'}
             size="sm"
-            className="h-8 px-2"
+            className="h-7 w-7 p-0 rounded-none border border-border/80 text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
             onClick={() => onAddIndicator(indicator.id)}
+            aria-label={`Add ${indicator.name}`}
           >
-            <HiPlus className="w-4 h-4" />
+            <HiPlus className="w-3.5 h-3.5" />
           </Button>
         </div>
 
@@ -175,23 +173,25 @@ const IndicatorSelector: React.FC<IndicatorSelectorProps> = ({
               return (
                 <div
                   key={instance.instanceId}
-                  className="flex items-center justify-between text-xs bg-card/50 rounded px-2 py-1"
+                  className="flex items-center justify-between font-mono text-[10.5px] py-0.5"
                 >
-                  <span className="text-muted-foreground">{label}</span>
+                  <span className="text-foreground/90">{label}</span>
                   <div className="flex items-center gap-1">
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-5 w-5"
+                      className="h-6 w-6 rounded-none text-muted-foreground hover:text-foreground hover:bg-transparent"
                       onClick={() => onOpenSettings(instance.instanceId)}
+                      aria-label={`Configure ${label}`}
                     >
                       <HiCog className="w-3 h-3" />
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-5 w-5 hover:text-destructive"
+                      className="h-6 w-6 rounded-none text-muted-foreground hover:text-destructive hover:bg-transparent"
                       onClick={() => onRemoveIndicator(instance.instanceId)}
+                      aria-label={`Remove ${label}`}
                     >
                       <HiTrash className="w-3 h-3" />
                     </Button>
@@ -207,82 +207,102 @@ const IndicatorSelector: React.FC<IndicatorSelectorProps> = ({
 
   // Render a group of indicators
   const renderGroup = (group: IndicatorGroup) => {
-    const icon = GROUP_ICONS[group.name] || <HiChartPie className="w-4 h-4" />;
+    const icon = GROUP_ICONS[group.name] || (
+      <HiChartPie className="w-3.5 h-3.5" />
+    );
 
     return (
-      <div key={`${group.category}-${group.name}`} className="space-y-2">
-        <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+      <div key={`${group.category}-${group.name}`}>
+        <div className="flex items-center gap-2 px-4 py-1.5 border-b border-border/80 font-mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-muted/15">
           {icon}
           <span>{group.name}</span>
-          <Badge variant="outline" className="text-xs px-1.5 py-0">
+          <span className="ml-auto text-[9.5px] font-normal opacity-75">
             {group.category}
-          </Badge>
+          </span>
         </div>
-        <div className="space-y-2">
-          {group.indicators.map(ind => renderIndicatorItem(ind))}
-        </div>
+        <div>{group.indicators.map(ind => renderIndicatorItem(ind))}</div>
       </div>
     );
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[85vh] p-0 !grid-rows-[auto_auto_auto_1fr_auto] grid">
-        <DialogHeader className="px-6 pt-6 pb-2">
-          <DialogTitle className="flex items-center gap-2">
-            <HiChartPie className="w-5 h-5" />
-            Indicators
+      <DialogContent className="max-w-2xl max-h-[85vh] p-0 gap-0 rounded-none border border-border bg-background shadow-none !grid-rows-[auto_auto_auto_1fr_auto] grid overflow-hidden">
+        <DialogHeader className="px-4 py-3 border-b border-border/80 text-left">
+          <DialogTitle className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-foreground">
+            <HiChartPie className="w-4 h-4" />
+            <span>Indicators</span>
             {activeInstances.length > 0 && (
-              <Badge variant="secondary" className="ml-2">
+              <span className="text-[10.5px] font-mono tabular-nums text-emerald-600 dark:text-emerald-400 ml-1">
                 {activeInstances.length} active
-              </Badge>
+              </span>
             )}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-[11px] font-mono text-muted-foreground">
             Add technical indicators to your chart
           </DialogDescription>
         </DialogHeader>
 
         {/* Search */}
-        <div className="px-6 py-2">
+        <div className="px-4 py-2 border-b border-border/80">
           <div className="relative">
-            <HiSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <HiSearch className="absolute left-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
             <Input
               placeholder="Search indicators..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="pl-9"
+              className="h-7 pl-6 pr-0 rounded-none border-0 bg-transparent shadow-none font-mono text-xs focus-visible:ring-0 focus-visible:ring-offset-0"
             />
           </div>
         </div>
 
-        {/* Category tabs */}
-        <div className="px-6 py-2">
-          <Tabs
-            value={activeTab}
-            onValueChange={v => setActiveTab(v as typeof activeTab)}
-          >
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="all">All</TabsTrigger>
-              <TabsTrigger value="overlay">Overlay</TabsTrigger>
-              <TabsTrigger value="panel">Panel</TabsTrigger>
-            </TabsList>
-          </Tabs>
+        {/* Borderless underlined category tabs */}
+        <div
+          className="flex items-center h-8 gap-4 px-4 border-b border-border/80 font-mono text-[10.5px]"
+          role="tablist"
+          aria-label="Indicator categories"
+        >
+          {(
+            [
+              { id: 'all', label: 'All' },
+              { id: 'overlay', label: 'Overlay' },
+              { id: 'panel', label: 'Panel' },
+            ] as const
+          ).map(tab => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTab(tab.id)}
+                className={`h-full rounded-none uppercase tracking-wider border-b-2 transition-colors cursor-pointer ${
+                  active
+                    ? 'border-foreground text-foreground font-bold'
+                    : 'border-transparent text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
         {/* Indicator list */}
-        <ScrollArea className="px-6 min-h-0">
-          <div className="space-y-6 pb-4 pr-2">
+        <ScrollArea className="min-h-0">
+          <div className="pb-2">
             {filteredGroups.length > 0 ? (
               filteredGroups.map(group => renderGroup(group))
             ) : (
-              <div className="text-center text-muted-foreground py-8">
-                <HiSearch className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                <p className="text-sm">No indicators found</p>
+              <div className="text-center text-muted-foreground py-10 font-mono">
+                <HiSearch className="w-6 h-6 mx-auto mb-2 opacity-40" />
+                <p className="text-xs">No indicators found</p>
                 {searchQuery && (
                   <Button
                     variant="link"
                     size="sm"
+                    className="rounded-none font-mono text-xs"
                     onClick={() => setSearchQuery('')}
                   >
                     Clear search
@@ -295,20 +315,19 @@ const IndicatorSelector: React.FC<IndicatorSelectorProps> = ({
 
         {/* Footer with clear all */}
         {activeInstances.length > 0 && (
-          <div className="border-t p-4 flex-shrink-0">
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full text-destructive hover:text-destructive"
+          <div className="border-t border-border/80 px-4 py-2 flex-shrink-0 flex justify-end">
+            <button
+              type="button"
+              className="inline-flex items-center gap-1.5 rounded-none font-mono text-[10.5px] font-bold uppercase tracking-wider text-destructive hover:underline cursor-pointer py-1"
               onClick={() => {
                 activeInstances.forEach(inst =>
                   onRemoveIndicator(inst.instanceId)
                 );
               }}
             >
-              <HiTrash className="w-4 h-4 mr-2" />
+              <HiTrash className="w-3.5 h-3.5" />
               Clear all indicators
-            </Button>
+            </button>
           </div>
         )}
       </DialogContent>

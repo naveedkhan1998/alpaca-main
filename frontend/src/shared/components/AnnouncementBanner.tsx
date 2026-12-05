@@ -65,18 +65,18 @@ export default function AnnouncementBanner() {
           animate={{ height: 'auto', opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
           transition={{ duration: 0.2, ease: 'easeOut' }}
-          className="w-full overflow-hidden border-b border-border bg-background"
+          className="w-full overflow-hidden border-b border-border/80 bg-background"
         >
-          <div className="mx-auto flex w-full max-w-[1400px] items-start justify-between gap-3 px-4 py-3 sm:items-center sm:px-6 lg:px-8">
-            <div className="flex items-start flex-1 min-w-0 gap-3 sm:items-center">
-              <div className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md border border-border bg-muted sm:mt-0">
-                <Bell className="w-4 h-4 text-muted-foreground" />
+          <div className="mx-auto flex w-full max-w-[1400px] items-start justify-between gap-3 px-3 py-2 sm:items-center sm:px-5 lg:px-6">
+            <div className="flex flex-1 min-w-0 items-start gap-2.5 sm:items-center">
+              <div className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-none border border-border/80 bg-muted/20 sm:mt-0">
+                <Bell className="h-3 w-3 text-muted-foreground" />
               </div>
 
               <div className="min-w-0">
-                <p className="text-sm leading-relaxed text-foreground">
+                <p className="font-mono text-[11px] leading-relaxed text-foreground">
                   This demo runs on free hosting and retains data for up to{' '}
-                  <span className="font-medium">1 year</span>.{' '}
+                  <span className="font-bold">1 year</span>.{' '}
                   <a
                     href="https://github.com/naveedkhan1998/alpaca-main"
                     className="underline underline-offset-4 text-muted-foreground hover:text-foreground"
@@ -94,10 +94,10 @@ export default function AnnouncementBanner() {
               onClick={handleClose}
               variant="ghost"
               size="icon"
-              className="mt-0.5 h-8 w-8 flex-shrink-0 text-muted-foreground hover:text-foreground"
+              className="mt-0.5 h-7 w-7 flex-shrink-0 rounded-none text-muted-foreground hover:bg-muted/30 hover:text-foreground"
               aria-label="Close announcement"
             >
-              <X className="w-4 h-4" />
+              <X className="h-3.5 w-3.5" />
             </Button>
           </div>
         </motion.div>

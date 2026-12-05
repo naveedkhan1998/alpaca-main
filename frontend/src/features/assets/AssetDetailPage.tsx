@@ -8,13 +8,11 @@ import {
   PageActions,
 } from '@/components/PageLayout';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ArrowLeft, Heart, AlertTriangle } from 'lucide-react';
 import { AssetDetails } from './components/AssetDetails';
 import { useGetAssetByIdQuery } from '@/api/assetService';
 import { AddToWatchlistDialog } from './components/AddToWatchlistDialog';
-import { getAssetClassColor } from '@/lib/assetTheme';
 
 export const AssetDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -46,9 +44,14 @@ export const AssetDetailPage: React.FC = () => {
         subheader={<PageSubHeader>Invalid instrument ID</PageSubHeader>}
       >
         <PageContent>
-          <div className="py-8 text-center">
-            <Button variant="outline" size="sm" onClick={handleBack}>
-              <ArrowLeft className="w-4 h-4 mr-2" />
+          <div className="border border-border/80 rounded-none bg-background py-10 text-center">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleBack}
+              className="h-8 rounded-none border-border/80 bg-background font-mono text-[11px] uppercase tracking-wider shadow-none hover:bg-muted/40"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
               Back
             </Button>
           </div>
@@ -60,25 +63,34 @@ export const AssetDetailPage: React.FC = () => {
   let title = 'Instrument';
   let headerContent: React.ReactNode = (
     <div className="space-y-2">
-      <Skeleton className="w-32 h-8" />
-      <Skeleton className="w-48 h-5" />
+      <Skeleton className="w-32 h-8 rounded-none" />
+      <Skeleton className="w-48 h-4 rounded-none" />
     </div>
   );
   let subheaderContent: React.ReactNode = null;
   let actionsContent: React.ReactNode = (
     <PageActions>
-      <Button variant="outline" size="sm" disabled>
-        <ArrowLeft className="w-4 h-4 mr-2" />
+      <Button
+        variant="outline"
+        size="sm"
+        disabled
+        className="h-8 rounded-none border-border/80 bg-background font-mono text-[11px] uppercase tracking-wider shadow-none"
+      >
+        <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
         Back
       </Button>
     </PageActions>
   );
   let mainContent: React.ReactNode = (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Skeleton className="h-48" />
-        <Skeleton className="h-48" />
-        <Skeleton className="h-48" />
+    <div className="grid grid-cols-1 gap-px border border-border/80 bg-border/80 md:grid-cols-2 lg:grid-cols-3">
+      <div className="bg-background p-4">
+        <Skeleton className="h-44 w-full rounded-none" />
+      </div>
+      <div className="bg-background p-4">
+        <Skeleton className="h-44 w-full rounded-none" />
+      </div>
+      <div className="bg-background p-4">
+        <Skeleton className="h-44 w-full rounded-none" />
       </div>
     </div>
   );
@@ -91,16 +103,21 @@ export const AssetDetailPage: React.FC = () => {
     );
     actionsContent = (
       <PageActions>
-        <Button variant="outline" size="sm" onClick={handleBack}>
-          <ArrowLeft className="w-4 h-4 mr-2" />
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleBack}
+          className="h-8 rounded-none border-border/80 bg-background font-mono text-[11px] uppercase tracking-wider shadow-none hover:bg-muted/40"
+        >
+          <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
           Back
         </Button>
       </PageActions>
     );
     mainContent = (
-      <div className="flex items-center gap-2 p-6 text-sm border rounded-lg border-destructive/20 text-destructive bg-destructive/5">
-        <AlertTriangle className="w-5 h-5" />
-        <span className="font-medium">
+      <div className="flex items-center gap-2.5 p-4 border rounded-none border-rose-600/40 dark:border-rose-400/40 bg-background font-mono text-[12px] text-rose-600 dark:text-rose-400">
+        <AlertTriangle className="w-4 h-4 shrink-0" />
+        <span>
           Could not retrieve asset information. Please try again later.
         </span>
       </div>
@@ -109,40 +126,45 @@ export const AssetDetailPage: React.FC = () => {
     title = asset.symbol;
     headerContent = (
       <PageHeader>
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-3xl font-bold tracking-tight">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="font-mono tabular-nums text-2xl sm:text-3xl font-bold tracking-tight">
             {asset.symbol}
           </span>
-          <Badge
-            variant="outline"
-            className={`text-sm px-2.5 py-0.5 ${getAssetClassColor(asset.asset_class)}`}
-          >
-            {asset.asset_class.replace('_', ' ').toUpperCase()}
-          </Badge>
-          <Badge
-            variant={asset.status === 'active' ? 'default' : 'secondary'}
-            className="capitalize"
+          <span className="inline-flex items-center border border-border/80 rounded-none bg-background px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            {asset.asset_class.replace('_', ' ')}
+          </span>
+          <span
+            className={`inline-flex items-center border rounded-none bg-background px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
+              asset.status === 'active'
+                ? 'border-emerald-600/40 text-emerald-600 dark:border-emerald-400/40 dark:text-emerald-400'
+                : 'border-rose-600/40 text-rose-600 dark:border-rose-400/40 dark:text-rose-400'
+            }`}
           >
             {asset.status}
-          </Badge>
+          </span>
         </div>
       </PageHeader>
     );
     subheaderContent = (
-      <PageSubHeader className="text-base">{asset.name}</PageSubHeader>
+      <PageSubHeader className="text-[13px]">{asset.name}</PageSubHeader>
     );
     actionsContent = (
       <PageActions>
-        <Button variant="outline" size="sm" onClick={handleBack}>
-          <ArrowLeft className="w-4 h-4 mr-2" />
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleBack}
+          className="h-8 rounded-none border-border/80 bg-background font-mono text-[11px] uppercase tracking-wider shadow-none hover:bg-muted/40"
+        >
+          <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
           Back
         </Button>
         <Button
           size="sm"
           onClick={() => setShowWatchlistDialog(true)}
-          className="gap-2"
+          className="h-8 rounded-none font-mono text-[11px] uppercase tracking-wider shadow-none gap-1.5"
         >
-          <Heart className="w-4 h-4" />
+          <Heart className="w-3.5 h-3.5" />
           Add to Watchlist
         </Button>
       </PageActions>

@@ -40,12 +40,12 @@ export const WatchlistChart: React.FC<WatchlistChartProps> = ({ assetId }) => {
   const mainChartRef = useRef<ITimeScaleApi<Time> | null>(null);
 
   if (loadingInitial) {
-    return <Skeleton className="w-full h-full rounded-lg" />;
+    return <Skeleton className="w-full h-full rounded-none" />;
   }
 
   return (
     <IndicatorProvider>
-      <div className="relative w-full h-full overflow-hidden border rounded-lg bg-card">
+      <div className="relative w-full h-full overflow-hidden rounded-none bg-background">
         <PriceChartPanel
           seriesData={seriesData}
           volumeData={volumeData}

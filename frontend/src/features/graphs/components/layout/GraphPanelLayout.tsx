@@ -92,7 +92,7 @@ const GraphPanelLayout: React.FC<GraphPanelLayoutProps> = ({
         isMobile ? 'mobile' : 'desktop'
       }`}
       direction={isMobile ? 'vertical' : 'horizontal'}
-      className="min-h-0 flex-1 overflow-hidden"
+      className="min-h-0 flex-1 overflow-hidden bg-background"
     >
       <ResizablePanel
         defaultSize={optionsOpen ? (isMobile ? 62 : 72) : 100}
@@ -118,7 +118,7 @@ const GraphPanelLayout: React.FC<GraphPanelLayoutProps> = ({
               />
             </div>
             {isLoadingMore && (
-              <div className="flex items-center justify-center py-2 text-xs text-muted-foreground animate-pulse">
+              <div className="flex items-center justify-center py-1.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground animate-pulse">
                 Loading more…
               </div>
             )}
@@ -127,7 +127,10 @@ const GraphPanelLayout: React.FC<GraphPanelLayoutProps> = ({
           {/* Dynamic Indicator Panels */}
           {panelIndicators.map(indicator => (
             <React.Fragment key={indicator.instance.instanceId}>
-              <ResizableHandle className="p-0" withHandle />
+              <ResizableHandle
+                className="p-0 bg-border/80 transition-colors hover:bg-foreground/40"
+                withHandle
+              />
               <ResizablePanel defaultSize={indicatorSize} minSize={10}>
                 <IndicatorPanel
                   indicator={indicator}
@@ -149,7 +152,7 @@ const GraphPanelLayout: React.FC<GraphPanelLayoutProps> = ({
         <>
           <ResizableHandle
             withHandle
-            className="bg-border/70 transition-colors hover:bg-primary/60"
+            className="bg-border/80 transition-colors hover:bg-foreground/40"
           />
           <ResizablePanel
             defaultSize={isMobile ? 38 : 28}

@@ -90,20 +90,23 @@ const IndicatorConfigDialog: React.FC<IndicatorConfigDialogProps> = ({
     const isFloat = param.step < 1;
 
     return (
-      <div key={param.key} className="space-y-3">
+      <div key={param.key} className="space-y-2.5">
         <div className="flex items-center justify-between">
           <div>
-            <Label htmlFor={param.key} className="text-sm font-semibold">
+            <Label
+              htmlFor={param.key}
+              className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-foreground"
+            >
               {param.label}
             </Label>
             {param.description && (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground mt-0.5">
                 {param.description}
               </p>
             )}
           </div>
           <div className="text-right">
-            <span className="text-lg font-bold text-primary">
+            <span className="text-sm font-mono font-bold tabular-nums text-foreground">
               {isFloat ? value.toFixed(1) : value}
             </span>
           </div>
@@ -117,7 +120,7 @@ const IndicatorConfigDialog: React.FC<IndicatorConfigDialogProps> = ({
           onValueChange={([v]) => updateValue(param.key, v)}
           className="w-full"
         />
-        <div className="flex justify-between text-xs text-muted-foreground">
+        <div className="flex justify-between font-mono text-[10px] tabular-nums text-muted-foreground">
           <span>{param.min}</span>
           <span>{param.max}</span>
         </div>
@@ -130,23 +133,26 @@ const IndicatorConfigDialog: React.FC<IndicatorConfigDialogProps> = ({
     const value = (localConfig[param.key] as string) ?? param.default;
 
     return (
-      <div key={param.key} className="space-y-2">
-        <Label htmlFor={param.key} className="text-sm font-semibold">
+      <div key={param.key} className="space-y-1.5">
+        <Label
+          htmlFor={param.key}
+          className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-muted-foreground"
+        >
           {param.label}
         </Label>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <Input
             id={param.key}
             type="color"
             value={value}
             onChange={e => updateValue(param.key, e.target.value)}
-            className="w-12 h-10 border-2 cursor-pointer p-1"
+            className="w-9 h-7 rounded-none border border-border cursor-pointer p-0.5 bg-background shadow-none"
           />
-          <span className="text-sm uppercase text-muted-foreground font-mono">
+          <span className="text-xs uppercase text-foreground font-mono tabular-nums">
             {value}
           </span>
           <div
-            className="w-8 h-8 border-2 rounded border-border shadow-sm"
+            className="w-6 h-6 border border-border rounded-none"
             style={{ backgroundColor: value }}
           />
         </div>
@@ -159,17 +165,27 @@ const IndicatorConfigDialog: React.FC<IndicatorConfigDialogProps> = ({
     const value = (localConfig[param.key] as string) ?? param.default;
 
     return (
-      <div key={param.key} className="space-y-2">
-        <Label htmlFor={param.key} className="text-sm font-semibold">
+      <div key={param.key} className="space-y-1.5">
+        <Label
+          htmlFor={param.key}
+          className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-muted-foreground"
+        >
           {param.label}
         </Label>
         <Select value={value} onValueChange={v => updateValue(param.key, v)}>
-          <SelectTrigger id={param.key}>
+          <SelectTrigger
+            id={param.key}
+            className="h-8 rounded-none border-border bg-background shadow-none font-mono text-xs"
+          >
             <SelectValue />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="rounded-none border-border bg-background shadow-none">
             {param.options.map(opt => (
-              <SelectItem key={opt.value} value={opt.value}>
+              <SelectItem
+                key={opt.value}
+                value={opt.value}
+                className="rounded-none font-mono text-xs"
+              >
                 {opt.label}
               </SelectItem>
             ))}
@@ -184,13 +200,18 @@ const IndicatorConfigDialog: React.FC<IndicatorConfigDialogProps> = ({
     const value = (localConfig[param.key] as boolean) ?? param.default;
 
     return (
-      <div key={param.key} className="flex items-center justify-between py-2">
+      <div key={param.key} className="flex items-center justify-between py-1.5">
         <div>
-          <Label htmlFor={param.key} className="text-sm font-semibold">
+          <Label
+            htmlFor={param.key}
+            className="text-xs font-mono font-bold uppercase tracking-wider text-foreground"
+          >
             {param.label}
           </Label>
           {param.description && (
-            <p className="text-xs text-muted-foreground">{param.description}</p>
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              {param.description}
+            </p>
           )}
         </div>
         <Switch
@@ -210,18 +231,18 @@ const IndicatorConfigDialog: React.FC<IndicatorConfigDialogProps> = ({
 
   return (
     <Drawer open={isOpen} onOpenChange={onClose}>
-      <DrawerContent className="max-h-[85dvh]">
-        <DrawerHeader className="text-left">
-          <DrawerTitle className="text-xl font-bold">
+      <DrawerContent className="max-h-[85dvh] rounded-none border-t border-border bg-background shadow-none">
+        <DrawerHeader className="text-left border-b border-border/80 px-5 py-3">
+          <DrawerTitle className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
             {definition.name} Settings
           </DrawerTitle>
-          <DrawerDescription className="text-sm text-muted-foreground">
+          <DrawerDescription className="text-[11px] font-mono text-muted-foreground">
             Configure indicator parameters
           </DrawerDescription>
         </DrawerHeader>
 
-        <ScrollArea className="max-h-[50dvh] px-4">
-          <div className="space-y-6 pb-4 pr-4">
+        <ScrollArea className="max-h-[50dvh] px-5 py-4">
+          <div className="space-y-5 pr-2">
             {/* Numeric parameters */}
             {numericParams.length > 0 && (
               <div className="space-y-4">
@@ -242,7 +263,7 @@ const IndicatorConfigDialog: React.FC<IndicatorConfigDialogProps> = ({
 
             {/* Boolean parameters */}
             {booleanParams.length > 0 && (
-              <div className="space-y-2 border-t pt-4">
+              <div className="space-y-2 border-t border-border/80 pt-4">
                 {booleanParams.map(param =>
                   renderBooleanParam(param as BooleanParameter)
                 )}
@@ -251,8 +272,8 @@ const IndicatorConfigDialog: React.FC<IndicatorConfigDialogProps> = ({
 
             {/* Color parameters */}
             {colorParams.length > 0 && (
-              <div className="space-y-4 border-t pt-4">
-                <h4 className="text-sm font-semibold text-muted-foreground">
+              <div className="space-y-3 border-t border-border/80 pt-4">
+                <h4 className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">
                   Colors
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -264,29 +285,29 @@ const IndicatorConfigDialog: React.FC<IndicatorConfigDialogProps> = ({
             )}
 
             {/* Description */}
-            <div className="border-t pt-4">
-              <p className="text-xs text-muted-foreground">
+            <div className="border-t border-border/80 pt-4">
+              <p className="text-[11px] font-mono text-muted-foreground">
                 {definition.description}
               </p>
             </div>
           </div>
         </ScrollArea>
 
-        <DrawerFooter className="border-t pt-4">
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:space-x-2">
+        <DrawerFooter className="border-t border-border/80 px-5 py-3">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button
               variant="outline"
               onClick={handleReset}
-              className="gap-2"
+              className="h-8 gap-1.5 rounded-none border-border font-mono text-[10.5px] uppercase tracking-wider shadow-none"
               type="button"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="w-3.5 h-3.5" />
               Reset to Default
             </Button>
             <Button
               onClick={handleSave}
               type="button"
-              className="w-full sm:w-auto"
+              className="h-8 w-full sm:w-auto rounded-none font-mono text-[10.5px] font-bold uppercase tracking-wider shadow-none"
             >
               Apply Changes
             </Button>

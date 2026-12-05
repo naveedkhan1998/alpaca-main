@@ -384,7 +384,7 @@ const GraphsPage: React.FC = () => {
         {/* Main Content */}
         <div
           ref={chartSectionRef}
-          className="flex flex-col h-full overflow-hidden bg-background"
+          className="flex flex-col flex-1 min-h-0 overflow-hidden bg-background"
         >
           {/* Chart Toolbar */}
           <ChartToolbar />

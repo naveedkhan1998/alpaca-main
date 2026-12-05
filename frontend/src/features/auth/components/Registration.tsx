@@ -128,87 +128,71 @@ export default function Registration() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="space-y-6"
+      transition={{ duration: 0.2 }}
+      className="space-y-5 font-mono"
     >
-      <div className="space-y-3 text-center">
-        <motion.h2
-          className="text-3xl font-semibold text-transparent bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text font-['Plus_Jakarta_Sans'] tracking-tight"
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-        >
+      <div className="space-y-1">
+        <h2 className="text-base font-mono font-black uppercase tracking-wider text-foreground">
           Create Your Account
-        </motion.h2>
-        <motion.p
-          className="text-muted-foreground"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 }}
-        >
+        </h2>
+        <p className="text-[11px] font-mono text-muted-foreground">
           Create an account to access the full real-time demo experience
-        </motion.p>
+        </p>
       </div>
 
-      <form onSubmit={handleRegisterSubmit} className="space-y-5">
+      <form onSubmit={handleRegisterSubmit} className="space-y-4">
         {registerError && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
+          <Alert
+            variant="destructive"
+            className="rounded-none border border-rose-600/40 dark:border-rose-400/40 bg-background text-rose-600 dark:text-rose-400"
           >
-            <Alert
-              variant="destructive"
-              className="border-destructive/50 bg-destructive/5"
-            >
-              <AlertCircle className="w-4 h-4" />
-              <AlertDescription className="font-medium">
-                {registerError}
-              </AlertDescription>
-            </Alert>
-          </motion.div>
+            <AlertCircle className="w-4 h-4" />
+            <AlertDescription className="text-xs font-mono">
+              {registerError}
+            </AlertDescription>
+          </Alert>
         )}
 
         {successMessage && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-          >
-            <Alert className="border-success/50 bg-success/5 text-success">
-              <Check className="w-4 h-4" />
-              <AlertDescription className="font-medium">
-                {successMessage}
-              </AlertDescription>
-            </Alert>
-          </motion.div>
+          <Alert className="rounded-none border border-emerald-600/40 dark:border-emerald-400/40 bg-background text-emerald-600 dark:text-emerald-400">
+            <Check className="w-4 h-4" />
+            <AlertDescription className="text-xs font-mono">
+              {successMessage}
+            </AlertDescription>
+          </Alert>
         )}
 
-        <div className="space-y-2">
-          <Label htmlFor="registerName" className="text-sm font-medium">
+        <div className="space-y-1.5">
+          <Label
+            htmlFor="registerName"
+            className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground"
+          >
             Full Name
           </Label>
           <div className="relative group">
-            <User className="absolute w-4 h-4 transition-colors left-3 top-3 text-muted-foreground group-focus-within:text-primary" />
+            <User className="absolute w-3.5 h-3.5 transition-colors left-3 top-2.5 text-muted-foreground group-focus-within:text-foreground" />
             <Input
               id="registerName"
               placeholder="John Doe"
               value={registerName}
               onChange={e => setRegisterName(e.target.value)}
               required
-              className="pl-10 transition-all h-11 border-border/50 bg-background/70 focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="pl-9 h-9 rounded-none shadow-none border border-border/80 bg-background font-mono text-xs focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-foreground"
             />
           </div>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="registerEmail" className="text-sm font-medium">
+        <div className="space-y-1.5">
+          <Label
+            htmlFor="registerEmail"
+            className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground"
+          >
             Email Address
           </Label>
           <div className="relative group">
-            <Mail className="absolute w-4 h-4 transition-colors left-3 top-3 text-muted-foreground group-focus-within:text-primary" />
+            <Mail className="absolute w-3.5 h-3.5 transition-colors left-3 top-2.5 text-muted-foreground group-focus-within:text-foreground" />
             <Input
               id="registerEmail"
               type="email"
@@ -216,17 +200,20 @@ export default function Registration() {
               value={registerEmail}
               onChange={e => setRegisterEmail(e.target.value)}
               required
-              className="pl-10 transition-all h-11 border-border/50 bg-background/70 focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="pl-9 h-9 rounded-none shadow-none border border-border/80 bg-background font-mono text-xs focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-foreground"
             />
           </div>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="registerPassword" className="text-sm font-medium">
+        <div className="space-y-1.5">
+          <Label
+            htmlFor="registerPassword"
+            className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground"
+          >
             Password
           </Label>
           <div className="relative group">
-            <Lock className="absolute w-4 h-4 transition-colors left-3 top-3 text-muted-foreground group-focus-within:text-primary" />
+            <Lock className="absolute w-3.5 h-3.5 transition-colors left-3 top-2.5 text-muted-foreground group-focus-within:text-foreground" />
             <Input
               id="registerPassword"
               type={showPassword ? 'text' : 'password'}
@@ -234,32 +221,35 @@ export default function Registration() {
               value={registerPassword}
               onChange={e => setRegisterPassword(e.target.value)}
               required
-              className="pl-10 pr-10 transition-all h-11 border-border/50 bg-background/70 focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="pl-9 pr-9 h-9 rounded-none shadow-none border border-border/80 bg-background font-mono text-xs focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-foreground"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute transition-colors right-3 top-3 text-muted-foreground hover:text-foreground"
+              className="absolute transition-colors right-3 top-2.5 text-muted-foreground hover:text-foreground cursor-pointer"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? (
-                <EyeOff className="w-4 h-4" />
+                <EyeOff className="w-3.5 h-3.5" />
               ) : (
-                <Eye className="w-4 h-4" />
+                <Eye className="w-3.5 h-3.5" />
               )}
             </button>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-[10px] font-mono text-muted-foreground">
             At least 8 characters recommended
           </p>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="registerPassword2" className="text-sm font-medium">
+        <div className="space-y-1.5">
+          <Label
+            htmlFor="registerPassword2"
+            className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground"
+          >
             Confirm Password
           </Label>
           <div className="relative group">
-            <Lock className="absolute w-4 h-4 transition-colors left-3 top-3 text-muted-foreground group-focus-within:text-primary" />
+            <Lock className="absolute w-3.5 h-3.5 transition-colors left-3 top-2.5 text-muted-foreground group-focus-within:text-foreground" />
             <Input
               id="registerPassword2"
               type={showPassword2 ? 'text' : 'password'}
@@ -267,46 +257,46 @@ export default function Registration() {
               value={registerPassword2}
               onChange={e => setRegisterPassword2(e.target.value)}
               required
-              className="pl-10 pr-10 transition-all h-11 border-border/50 bg-background/70 focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="pl-9 pr-9 h-9 rounded-none shadow-none border border-border/80 bg-background font-mono text-xs focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-foreground"
             />
             <button
               type="button"
               onClick={() => setShowPassword2(!showPassword2)}
-              className="absolute transition-colors right-3 top-3 text-muted-foreground hover:text-foreground"
+              className="absolute transition-colors right-3 top-2.5 text-muted-foreground hover:text-foreground cursor-pointer"
               aria-label={showPassword2 ? 'Hide password' : 'Show password'}
             >
               {showPassword2 ? (
-                <EyeOff className="w-4 h-4" />
+                <EyeOff className="w-3.5 h-3.5" />
               ) : (
-                <Eye className="w-4 h-4" />
+                <Eye className="w-3.5 h-3.5" />
               )}
             </button>
           </div>
         </div>
 
-        <div className="flex items-start p-4 space-x-3 border rounded-lg bg-muted/30 border-border/50">
+        <div className="flex items-start p-3 space-x-3 border rounded-none bg-background border-border/80">
           <Checkbox
             id="terms"
             checked={acceptTerms}
             onCheckedChange={checked => setAcceptTerms(checked as boolean)}
             required
-            className="mt-0.5"
+            className="mt-0.5 rounded-none"
           />
           <Label
             htmlFor="terms"
-            className="text-sm leading-relaxed cursor-pointer text-muted-foreground"
+            className="text-[11px] font-mono leading-relaxed cursor-pointer text-muted-foreground"
           >
             I agree to the{' '}
             <a
               href="/terms"
-              className="font-medium text-primary hover:underline"
+              className="font-bold text-foreground underline hover:text-foreground/80"
             >
               Terms of Service
             </a>{' '}
             and{' '}
             <a
               href="/privacy"
-              className="font-medium text-primary hover:underline"
+              className="font-bold text-foreground underline hover:text-foreground/80"
             >
               Privacy Policy
             </a>
@@ -315,35 +305,26 @@ export default function Registration() {
 
         <Button
           type="submit"
-          className="w-full text-base font-medium transition-all duration-300 shadow-lg h-11 bg-primary hover:bg-primary/90 hover:shadow-xl"
+          className="w-full h-9 rounded-none font-mono text-xs font-bold uppercase tracking-wider bg-foreground text-background hover:bg-foreground/90 shadow-none cursor-pointer"
           disabled={isRegisterLoading}
         >
           {isRegisterLoading ? (
             <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" />
               Creating your account...
             </>
           ) : (
-            <>
-              Create Account
-              <motion.span
-                className="ml-2"
-                animate={{ x: [0, 3, 0] }}
-                transition={{ duration: 1.5, repeat: Infinity }}
-              >
-                →
-              </motion.span>
-            </>
+            <>Create Account →</>
           )}
         </Button>
       </form>
 
-      <div className="relative py-4">
+      <div className="relative py-2">
         <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-border/50" />
+          <span className="w-full border-t border-border/80" />
         </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="px-3 py-1 font-medium rounded-full bg-background/70 text-muted-foreground">
+        <div className="relative flex justify-center text-[10px] font-mono uppercase tracking-wider">
+          <span className="px-2 bg-background text-muted-foreground">
             Or continue with
           </span>
         </div>
@@ -351,9 +332,11 @@ export default function Registration() {
 
       <div className="w-full">
         {isGoogleLoginLoading ? (
-          <div className="flex items-center justify-center p-4 border rounded-xl border-border/50 bg-muted/40">
-            <Loader2 className="w-5 h-5 mr-2 animate-spin text-primary" />
-            <span className="text-sm font-medium">Connecting to Google...</span>
+          <div className="flex items-center justify-center p-3 border rounded-none border-border/80 bg-background">
+            <Loader2 className="w-4 h-4 mr-2 animate-spin text-foreground" />
+            <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+              Connecting to Google...
+            </span>
           </div>
         ) : (
           <div className="flex justify-center">

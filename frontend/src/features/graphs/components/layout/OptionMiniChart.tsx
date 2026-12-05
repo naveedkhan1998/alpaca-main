@@ -106,37 +106,30 @@ const OptionMiniChart: React.FC<OptionMiniChartProps> = ({
       width: container.clientWidth,
       height,
       layout: {
-        textColor: isDarkMode ? 'hsl(0, 0%, 65%)' : 'hsl(0, 0%, 35%)',
+        textColor: isDarkMode ? 'hsl(0, 0%, 62%)' : 'hsl(0, 0%, 36%)',
         background: { color: 'transparent' },
         fontSize: 10,
-        fontFamily: 'JetBrains Mono, monospace, sans-serif',
+        fontFamily:
+          "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
       },
       timeScale: {
         timeVisible: true,
         secondsVisible: false,
-        borderColor: isDarkMode
-          ? 'rgba(255, 255, 255, 0.1)'
-          : 'rgba(0, 0, 0, 0.1)',
+        borderColor: isDarkMode ? 'hsl(0, 0%, 14%)' : 'hsl(0, 0%, 88%)',
         fixLeftEdge: true,
         fixRightEdge: true,
       },
       rightPriceScale: {
-        borderColor: isDarkMode
-          ? 'rgba(255, 255, 255, 0.1)'
-          : 'rgba(0, 0, 0, 0.1)',
+        borderColor: isDarkMode ? 'hsl(0, 0%, 14%)' : 'hsl(0, 0%, 88%)',
         scaleMargins: { top: 0.12, bottom: 0.12 },
       },
       grid: {
         vertLines: {
-          color: isDarkMode
-            ? 'rgba(255, 255, 255, 0.05)'
-            : 'rgba(0, 0, 0, 0.04)',
+          color: isDarkMode ? 'hsl(0, 0%, 9%)' : 'hsl(0, 0%, 94%)',
           style: 1,
         },
         horzLines: {
-          color: isDarkMode
-            ? 'rgba(255, 255, 255, 0.05)'
-            : 'rgba(0, 0, 0, 0.04)',
+          color: isDarkMode ? 'hsl(0, 0%, 9%)' : 'hsl(0, 0%, 94%)',
           style: 1,
         },
       },
@@ -144,11 +137,11 @@ const OptionMiniChart: React.FC<OptionMiniChartProps> = ({
         mode: 0,
         vertLine: {
           labelVisible: true,
-          color: isDarkMode ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.3)',
+          color: isDarkMode ? 'hsl(0, 0%, 42%)' : 'hsl(0, 0%, 55%)',
         },
         horzLine: {
           labelVisible: true,
-          color: isDarkMode ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.3)',
+          color: isDarkMode ? 'hsl(0, 0%, 42%)' : 'hsl(0, 0%, 55%)',
         },
       },
     });
@@ -240,30 +233,30 @@ const OptionMiniChart: React.FC<OptionMiniChartProps> = ({
   return (
     <div className="relative font-mono" onMouseLeave={() => setTooltip(null)}>
       {stats && (
-        <div className="flex items-center justify-between px-3 py-1 border-b border-border/30 bg-muted/20 text-[10px]">
-          <div className="flex items-center gap-1.5">
+        <div className="flex items-center justify-between px-2.5 py-1 border-b border-border/80 bg-background text-[10px] tabular-nums">
+          <div className="flex items-center gap-2">
             <span className="font-bold text-foreground">
               ${stats.last.toFixed(2)}
             </span>
             <span
-              className={`px-1 rounded font-bold text-[9px] ${
+              className={`font-bold text-[9.5px] ${
                 stats.pctChange >= 0
-                  ? 'bg-emerald-500/20 text-emerald-500'
-                  : 'bg-rose-500/20 text-rose-500'
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-rose-600 dark:text-rose-400'
               }`}
             >
               {stats.pctChange >= 0 ? '+' : ''}
               {stats.pctChange.toFixed(1)}%
             </span>
           </div>
-          <div className="flex items-center gap-2 text-muted-foreground/80 text-[9px]">
+          <div className="flex items-center gap-2 text-muted-foreground text-[9.5px]">
             <span>H: ${stats.high.toFixed(2)}</span>
             <span>L: ${stats.low.toFixed(2)}</span>
           </div>
         </div>
       )}
       {isFetching && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/60">
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/80">
           <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
         </div>
       )}
@@ -278,7 +271,7 @@ const OptionMiniChart: React.FC<OptionMiniChartProps> = ({
       <div ref={containerRef} className="w-full" style={{ height }} />
       {tooltip && (
         <div
-          className="absolute z-20 pointer-events-none px-2 py-1 rounded-md shadow-md text-[10px] leading-tight whitespace-nowrap border border-border/60 bg-popover/95 text-popover-foreground backdrop-blur-md"
+          className="absolute z-20 pointer-events-none px-2 py-1 rounded-none text-[10px] leading-tight whitespace-nowrap border border-border bg-background text-foreground tabular-nums"
           style={{
             left: Math.min(
               tooltip.x + 12,

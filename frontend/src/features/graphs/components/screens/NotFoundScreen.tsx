@@ -14,148 +14,64 @@ import { useNavigate } from 'react-router-dom';
 const NotFoundScreen = () => {
   const navigate = useNavigate();
   return (
-    <div className="relative flex items-center justify-center h-[100dvh] bg-gradient-to-br from-background via-muted/20 to-background overflow-hidden">
-      {/* Grid Background */}
-      <div
-        className="absolute inset-0 opacity-[0.15] dark:opacity-[0.08]"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, hsl(var(--border)) 1px, transparent 1px),
-            linear-gradient(to bottom, hsl(var(--border)) 1px, transparent 1px)
-          `,
-          backgroundSize: '60px 60px',
-        }}
-      />
-
-      {/* Floating particles */}
-      <div className="absolute inset-0 pointer-events-none">
-        {[...Array(6)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-1 h-1 rounded-full bg-primary/20"
-            initial={{
-              x:
-                Math.random() *
-                (typeof window !== 'undefined' ? window.innerWidth : 1200),
-              y:
-                Math.random() *
-                (typeof window !== 'undefined' ? window.innerHeight : 800),
-            }}
-            animate={{
-              y: [0, -100, 0],
-              opacity: [0, 0.5, 0],
-            }}
-            transition={{
-              duration: 4 + Math.random() * 2,
-              repeat: Infinity,
-              delay: Math.random() * 2,
-              ease: 'easeInOut',
-            }}
-          />
-        ))}
-      </div>
-
+    <div className="flex items-center justify-center h-[100dvh] bg-background px-4 overflow-hidden">
       <motion.div
         role="region"
         aria-labelledby="nf-title"
-        className="relative w-full max-w-md mx-4"
-        initial={{ opacity: 0, y: 20, scale: 0.95 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.5, type: 'spring' }}
+        className="w-full max-w-md"
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
       >
-        <div className="p-6 text-center border rounded-md shadow-sm bg-card/95 backdrop-blur-xl border-border/50">
-          {/* Icon with Animation */}
-          <motion.div
-            className="relative mx-auto mb-6"
-            initial={{ scale: 0, rotate: -180 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: 'spring', duration: 0.8, delay: 0.2 }}
-          >
-            <div className="relative flex items-center justify-center w-16 h-16 mx-auto border rounded-md bg-gradient-to-br from-primary/10 to-accent/20 border-primary/20">
-              <BarChart3 className="w-8 h-8 text-primary" />
+        <div className="p-6 text-center border rounded-none bg-background border-border">
+          {/* Icon */}
+          <div className="relative mx-auto mb-5 w-14 h-14">
+            <div className="flex items-center justify-center w-14 h-14 mx-auto border rounded-none bg-muted/10 border-border">
+              <BarChart3 className="w-7 h-7 text-foreground" />
             </div>
-            <motion.div
-              className="absolute rounded-full -inset-2 bg-primary/10 blur-xl -z-10"
-              animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }}
-              transition={{ duration: 2, repeat: Infinity }}
-            />
-            {/* Floating mini icons */}
-            <motion.div
-              className="absolute -top-2 -right-2"
-              animate={{
-                y: [0, -10, 0],
-                rotate: [0, 10, 0],
-              }}
-              transition={{ duration: 2, repeat: Infinity, delay: 0.5 }}
-            >
-              <div className="p-2 rounded-md bg-primary/20 backdrop-blur-sm">
-                <TrendingUp className="w-4 h-4 text-primary" />
-              </div>
-            </motion.div>
-          </motion.div>
+            <div className="absolute -top-1.5 -right-1.5 p-1 rounded-none bg-background border border-border">
+              <TrendingUp className="w-3 h-3 text-foreground" />
+            </div>
+          </div>
 
           {/* Title & Description */}
-          <motion.div
-            className="space-y-3"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
+          <h1
+            id="nf-title"
+            className="text-sm font-mono font-bold uppercase tracking-wider text-foreground"
           >
-            <h1
-              id="nf-title"
-              className="text-lg font-bold text-transparent bg-gradient-to-r from-foreground via-primary to-foreground/70 bg-clip-text"
-            >
-              No Data Available
-            </h1>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Please select an instrument to view detailed charts and market
-              data
-            </p>
-          </motion.div>
+            No Data Available
+          </h1>
+          <p className="mt-2 text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+            Please select an instrument to view detailed charts and market data
+          </p>
 
           {/* Suggestions */}
-          <motion.div
-            className="p-3 mt-5 border rounded-md bg-muted/30 border-border/50"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-          >
-            <div className="flex items-center gap-2 mb-3 text-sm font-medium text-foreground">
-              <Search className="w-4 h-4 text-primary" />
+          <div className="p-3 mt-5 border rounded-none bg-muted/20 border-border">
+            <div className="flex items-center gap-2 mb-3 text-xs font-mono font-bold uppercase tracking-wider text-foreground">
+              <Search className="w-3.5 h-3.5 text-foreground" />
               <span>Quick Tips</span>
             </div>
-            <div className="space-y-2.5 text-xs text-muted-foreground text-left">
+            <div className="space-y-2 text-[10px] font-mono uppercase tracking-wider text-muted-foreground text-left">
               {[
                 { icon: List, text: 'Pick a symbol from your watchlist' },
                 { icon: Clock, text: 'Try a different timeframe' },
                 { icon: RefreshCw, text: 'Refresh the page if issues persist' },
               ].map((tip, index) => (
-                <motion.div
-                  key={index}
-                  className="flex items-center gap-2.5"
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.5 + index * 0.1 }}
-                >
-                  <div className="flex-shrink-0 p-1.5 rounded-md bg-primary/10">
-                    <tip.icon className="w-3.5 h-3.5 text-primary" />
+                <div key={index} className="flex items-center gap-2.5">
+                  <div className="shrink-0 p-1 rounded-none border border-border bg-background">
+                    <tip.icon className="w-3.5 h-3.5 text-foreground" />
                   </div>
                   <span>{tip.text}</span>
-                </motion.div>
+                </div>
               ))}
             </div>
-          </motion.div>
+          </div>
 
           {/* Action Buttons */}
-          <motion.div
-            className="flex flex-col gap-2 mt-5 sm:flex-row"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6 }}
-          >
+          <div className="flex flex-col gap-2 mt-5 sm:flex-row">
             <Button
               onClick={() => navigate(-1)}
-              className="flex-1 transition-all duration-300 shadow-lg h-9 bg-primary hover:bg-primary/90 hover:shadow-xl group"
+              className="flex-1 h-9 rounded-none border border-foreground font-mono uppercase tracking-wider text-xs shadow-none group"
             >
               <ArrowLeft className="w-4 h-4 mr-2 transition-transform duration-300 group-hover:-translate-x-1" />
               Go Back
@@ -163,12 +79,12 @@ const NotFoundScreen = () => {
             <Button
               variant="outline"
               onClick={() => window.location.reload()}
-              className="flex-1 transition-all duration-300 h-9 border-border/50 hover:border-border group"
+              className="flex-1 h-9 rounded-none border border-border font-mono uppercase tracking-wider text-xs shadow-none group"
             >
               <RefreshCw className="w-4 h-4 mr-2 transition-transform duration-500 group-hover:rotate-180" />
               Reload
             </Button>
-          </motion.div>
+          </div>
         </div>
       </motion.div>
     </div>

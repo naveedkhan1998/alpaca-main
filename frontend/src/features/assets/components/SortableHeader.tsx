@@ -29,7 +29,9 @@ export const SortableHeader: React.FC<SortableHeaderProps> = ({
   return (
     <TableHead
       aria-sort={ariaSort}
-      className={`transition-colors cursor-pointer select-none hover:bg-muted/50 px-4 py-3 ${className || ''}`}
+      className={`h-auto px-3 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors cursor-pointer select-none hover:bg-muted/30 hover:text-foreground ${
+        isSorted ? 'text-foreground font-bold' : 'text-muted-foreground'
+      } ${className || ''}`}
       role="button"
       tabIndex={0}
       onClick={() => onSort(field)}
@@ -40,16 +42,16 @@ export const SortableHeader: React.FC<SortableHeaderProps> = ({
         }
       }}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         {children}
         {isSorted ? (
           sortDirection === 'asc' ? (
-            <ChevronUp className="w-4 h-4" />
+            <ChevronUp className="w-3 h-3 text-foreground" />
           ) : (
-            <ChevronDown className="w-4 h-4" />
+            <ChevronDown className="w-3 h-3 text-foreground" />
           )
         ) : (
-          <ChevronsUpDown className="w-4 h-4 opacity-50" />
+          <ChevronsUpDown className="w-3 h-3 opacity-40" />
         )}
       </div>
     </TableHead>

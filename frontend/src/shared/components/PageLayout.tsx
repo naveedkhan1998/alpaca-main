@@ -37,7 +37,7 @@ export const PageHeader: React.FC<{
   className?: string;
 }> = ({ children, className = '' }) => (
   <h1
-    className={`font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl ${className}`}
+    className={`font-mono text-sm font-black uppercase tracking-wider text-foreground sm:text-base ${className}`}
   >
     {children}
   </h1>
@@ -47,7 +47,9 @@ export const PageSubHeader: React.FC<{
   children: React.ReactNode;
   className?: string;
 }> = ({ children, className = '' }) => (
-  <p className={`max-w-2xl text-[13px] text-muted-foreground ${className}`}>
+  <p
+    className={`max-w-2xl font-mono text-[11px] text-muted-foreground ${className}`}
+  >
     {children}
   </p>
 );
@@ -116,8 +118,8 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
   // Full-width pages (charts) go edge-to-edge; everything else is measured
   // against a readable column that still fills ultrawide displays.
   const containerClasses = isFullWidth
-    ? 'w-full px-3 sm:px-4 lg:px-6'
-    : 'mx-auto w-full max-w-[--content-max] px-4 sm:px-6 lg:px-8';
+    ? 'w-full px-2 sm:px-3 lg:px-4'
+    : 'mx-auto w-full max-w-[--content-max] px-3 sm:px-5 lg:px-6';
 
   const handleLogin = () => {
     clearGuestMode();
@@ -126,27 +128,31 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
   };
 
   const guestBanner = isGuest ? (
-    <div className="mb-5 flex flex-col gap-3 rounded-md border border-primary/25 bg-primary/5 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+    <div className="mb-4 flex flex-col gap-3 rounded-none border border-border/80 border-l-2 border-l-amber-500 bg-background px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <div className="flex items-start gap-2.5">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
         <div className="space-y-0.5">
-          <p className="text-[13px] font-semibold text-foreground">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-foreground">
             Guest mode
           </p>
-          <p className="text-[12px] text-muted-foreground">
+          <p className="font-mono text-[11px] text-muted-foreground">
             Read-only access. Log in to save watchlists, sync assets, and enable
             live updates.
           </p>
         </div>
       </div>
-      <Button size="sm" className="shrink-0" onClick={handleLogin}>
+      <Button
+        size="sm"
+        className="h-7 shrink-0 rounded-none px-3 font-mono text-[11px] font-bold uppercase tracking-wider"
+        onClick={handleLogin}
+      >
         Log in
       </Button>
     </div>
   ) : null;
 
   const pageIntro = (header || subheader || actions) && (
-    <div className="mb-5 flex flex-col gap-3 border-b border-border pb-4 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+    <div className="mb-4 flex flex-col gap-3 border-b border-border/80 pb-3 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
       <div className="min-w-0 flex-1 space-y-1">
         {header}
         {subheader}
@@ -156,7 +162,11 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
   );
 
   const body = (
-    <div className={`${containerClasses} py-5 sm:py-6 lg:py-8`}>
+    <div
+      className={`${containerClasses} ${
+        isFullWidth ? 'py-2 sm:py-3' : 'py-4 sm:py-5 lg:py-6'
+      }`}
+    >
       {guestBanner}
       {pageIntro}
       <div className={contentClassName}>{children}</div>
@@ -170,8 +180,10 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
         <Helmet key={pageTitle}>
           <title>{pageTitle} - Alpaca Trading</title>
         </Helmet>
-        <div className={`app-shell flex min-h-[100dvh] flex-col ${className}`}>
-          <div className="amber-rule h-[2px] w-full shrink-0" />
+        <div
+          className={`app-shell flex min-h-[100dvh] flex-col bg-background ${className}`}
+        >
+          <div className="h-[1px] w-full shrink-0 bg-border/80" />
           <div className="flex-1">{body}</div>
         </div>
       </>
@@ -183,25 +195,30 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
       <Helmet title={`${pageTitle} - Alpaca Trading`} key={pageTitle} />
       <SidebarProvider defaultOpen={defaultSidebarOpen}>
         <AppSidebar />
-        <SidebarInset className={`app-shell min-h-[100dvh] ${className}`}>
-          <header className="shell-topbar sticky top-0 z-20 flex h-[--topbar-height] shrink-0 items-center gap-2 px-3 sm:px-4">
-            <SidebarTrigger className="size-8 shrink-0 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground" />
-            <Separator orientation="vertical" className="mr-1 h-5" />
+        <SidebarInset
+          className={`app-shell min-h-[100dvh] bg-background ${className}`}
+        >
+          <header className="sticky top-0 z-20 flex h-10 shrink-0 items-center gap-2 border-b border-border/80 bg-background px-3 sm:px-4">
+            <SidebarTrigger className="size-7 shrink-0 rounded-none text-muted-foreground hover:bg-muted/30 hover:text-foreground" />
+            <Separator
+              orientation="vertical"
+              className="mr-1 h-4 bg-border/80"
+            />
 
-            <h2 className="min-w-0 flex-1 truncate text-[13px] font-semibold tracking-tight text-foreground">
+            <h2 className="min-w-0 flex-1 truncate font-mono text-[11px] font-bold uppercase tracking-wider text-foreground">
               {pageTitle}
             </h2>
 
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
               aria-label="Search assets"
-              className="hidden h-8 min-w-[200px] justify-start gap-2 px-2.5 text-[12px] font-normal text-muted-foreground sm:inline-flex lg:min-w-[260px]"
+              className="hidden h-7 min-w-[200px] justify-start gap-2 rounded-none border border-border/80 bg-background px-2.5 font-mono text-[11px] font-normal text-muted-foreground hover:border-foreground/40 hover:bg-muted/20 hover:text-foreground sm:inline-flex lg:min-w-[240px]"
               onClick={() => setIsAssetSearchOpen(true)}
             >
               <Search className="h-3.5 w-3.5" />
               <span>Search assets…</span>
-              <kbd className="ml-auto inline-flex items-center gap-0.5 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+              <kbd className="ml-auto inline-flex items-center gap-0.5 rounded-none border border-border/80 bg-muted/30 px-1 py-0.5 font-mono text-[9.5px] text-muted-foreground">
                 ⌘K
               </kbd>
             </Button>
@@ -210,10 +227,10 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
               variant="ghost"
               size="icon"
               aria-label="Search assets"
-              className="size-8 shrink-0 text-muted-foreground sm:hidden"
+              className="size-7 shrink-0 rounded-none text-muted-foreground hover:bg-muted/30 hover:text-foreground sm:hidden"
               onClick={() => setIsAssetSearchOpen(true)}
             >
-              <Search className="h-4 w-4" />
+              <Search className="h-3.5 w-3.5" />
             </Button>
 
             <ModeToggle />
