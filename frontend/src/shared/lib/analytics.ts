@@ -148,10 +148,7 @@ export const trackTradingAction = (
  */
 export const trackAccountAction = (
   action:
-    | 'view_account'
-    | 'connect_alpaca'
-    | 'disconnect_alpaca'
-    | 'update_alpaca',
+    'view_account' | 'connect_alpaca' | 'disconnect_alpaca' | 'update_alpaca',
   label?: string
 ): void => {
   trackEvent('Account', action, label);

@@ -298,8 +298,7 @@ const PriceChartPanel: React.FC<PriceChartPanelProps> = memo(
           let value: number | undefined;
           if (seriesArr && seriesArr[0] && param.seriesData) {
             const seriesData = param.seriesData.get(seriesArr[0]) as
-              | LineData
-              | undefined;
+              LineData | undefined;
             value = seriesData?.value;
           }
           if (value === undefined) {
@@ -330,14 +329,11 @@ const PriceChartPanel: React.FC<PriceChartPanelProps> = memo(
 
           if (seriesArr && seriesArr.length >= 3 && param.seriesData) {
             const upperData = param.seriesData.get(seriesArr[0]) as
-              | LineData
-              | undefined;
+              LineData | undefined;
             const middleData = param.seriesData.get(seriesArr[1]) as
-              | LineData
-              | undefined;
+              LineData | undefined;
             const lowerData = param.seriesData.get(seriesArr[2]) as
-              | LineData
-              | undefined;
+              LineData | undefined;
             upperVal = upperData?.value;
             middleVal = middleData?.value;
             lowerVal = lowerData?.value;
@@ -377,8 +373,7 @@ const PriceChartPanel: React.FC<PriceChartPanelProps> = memo(
             let value: number | undefined;
             if (seriesArr && seriesArr[idx] && param.seriesData) {
               const seriesData = param.seriesData.get(seriesArr[idx]) as
-                | LineData
-                | undefined;
+                LineData | undefined;
               value = seriesData?.value;
             }
             if (value === undefined) {
@@ -525,8 +520,7 @@ const PriceChartPanel: React.FC<PriceChartPanelProps> = memo(
           // Get volume data if available
           const volumeData = volumeSeriesRef.current
             ? (param.seriesData.get(volumeSeriesRef.current) as
-                | HistogramData<Time>
-                | undefined)
+                HistogramData<Time> | undefined)
             : undefined;
           const volume = volumeData?.value;
 

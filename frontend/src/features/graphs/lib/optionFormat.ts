@@ -12,12 +12,7 @@ export const fmtVol = (val: number | null | undefined): string => {
 };
 
 export type SpreadTier =
-  | 'tight'
-  | 'normal'
-  | 'wide'
-  | 'very-wide'
-  | 'extreme'
-  | 'none';
+  'tight' | 'normal' | 'wide' | 'very-wide' | 'extreme' | 'none';
 
 export interface SpreadInfo {
   spread: number | null;
