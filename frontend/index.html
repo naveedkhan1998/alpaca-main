@@ -2,6 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
@@ -17,47 +19,66 @@
     <meta name="robots" content="index,follow" />
     <meta
       name="description"
-      content="Open-source Alpaca API boilerplate for market data apps, backtesting, and trading bots. Django + DRF, Channels WebSockets, Celery + Redis, React + Vite, TradingView charts, Docker Compose, and NX."
+      content="Open-source Alpaca API starter for market dashboards, options chains, chart replay, and trading tools. Built with Django, DRF, Channels WebSockets, Celery, Redis, React, Vite, TradingView Lightweight Charts, and Docker Compose."
     />
     <meta name="author" content="Naveed Khan" />
     <meta
       name="keywords"
-      content="alpaca api boilerplate, market data app, backtesting, trading bot, django rest framework, channels websocket, celery, redis, react, vite, tradingview charts, docker compose, nx monorepo, watchlists"
+      content="alpaca api, alpaca api wrapper, open source trading terminal, market data dashboard, options chain, chart replay, backtesting, django rest framework, channels websocket, celery, redis, react, vite, tradingview lightweight charts, docker compose, nx monorepo, watchlists"
     />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Alpaca API Wrapper" />
+    <meta property="og:site_name" content="Alpaca Main" />
     <meta property="og:locale" content="en_US" />
     <meta
       property="og:title"
-      content="Alpaca API Wrapper - open-source market data stack"
+      content="Alpaca Main — Open-Source Market Data & Trading Stack"
     />
     <meta
       property="og:description"
-      content="Build Alpaca market data apps with Django, Channels, Celery, React, TradingView, and Docker Compose. Public demo and self-hosting ready."
+      content="Build Alpaca market-data apps with Django, Channels, Celery, React, TradingView Lightweight Charts, options chain, and Docker Compose. Live demo & MIT licensed."
     />
     <meta property="og:url" content="https://alpaca.mnaveedk.com/" />
     <meta
       property="og:image"
-      content="https://alpaca.mnaveedk.com/android-chrome-512x512.png"
+      content="https://alpaca.mnaveedk.com/og-image.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Alpaca Main — Open-Source Market Data & Trading Stack"
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Alpaca API Wrapper" />
+    <meta
+      name="twitter:title"
+      content="Alpaca Main — Open-Source Market Data & Trading Stack"
+    />
     <meta
       name="twitter:description"
-      content="Open-source Alpaca API boilerplate with Django, Channels, Celery, React, TradingView, and Docker Compose for real-time market data."
+      content="Full-stack Alpaca API starter: Django, Channels WebSockets, Celery, Redis, React, TradingView charts, options chain, and historical replay."
     />
     <meta
       name="twitter:image"
-      content="https://alpaca.mnaveedk.com/android-chrome-512x512.png"
+      content="https://alpaca.mnaveedk.com/og-image.png"
     />
     <meta
       name="twitter:image:alt"
-      content="Alpaca API Wrapper dashboard preview"
+      content="Alpaca Main trading terminal and candlestick chart preview"
     />
-    <meta name="theme-color" content="#000000" />
+    <meta
+      name="theme-color"
+      content="#ffffff"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#000000"
+      media="(prefers-color-scheme: dark)"
+    />
     <link rel="canonical" href="https://alpaca.mnaveedk.com/" />
     <title>
-      Alpaca API Wrapper - open-source Alpaca market data boilerplate
+      Alpaca Main — Open-Source Alpaca API Market Data &amp; Trading Stack
     </title>
     <script>
       (function () {
@@ -120,25 +141,55 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Alpaca API Wrapper",
-        "applicationCategory": "FinanceApplication",
-        "operatingSystem": "Web",
-        "description": "Open-source Alpaca API boilerplate with Django, Channels, Celery, Redis, React, and TradingView charts for real-time and historical market data.",
-        "image": "https://alpaca.mnaveedk.com/android-chrome-512x512.png",
-        "url": "https://alpaca.mnaveedk.com/",
-        "applicationSuite": "Alpaca Main",
-        "keywords": "Alpaca API, market data, Django, React, TradingView, Docker Compose, Celery, Redis, Channels, NX",
-        "author": {
-          "@type": "Person",
-          "name": "Naveed Khan"
-        },
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        },
-        "sameAs": ["https://github.com/naveedkhan1998/alpaca-main"]
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "Alpaca Main",
+            "alternateName": "Alpaca API Wrapper",
+            "url": "https://alpaca.mnaveedk.com/",
+            "description": "Open-source Alpaca API starter for market dashboards, options chains, chart replay, and trading tools."
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "Alpaca Main",
+            "alternateName": "Alpaca API Wrapper",
+            "applicationCategory": "FinanceApplication",
+            "applicationSubCategory": "DeveloperApplication",
+            "operatingSystem": "Web, Linux, macOS, Windows (Docker)",
+            "description": "Open-source Alpaca API starter with Django, Channels WebSockets, Celery, Redis, React, TradingView Lightweight Charts, options chain, and historical market replay.",
+            "image": "https://alpaca.mnaveedk.com/og-image.png",
+            "screenshot": [
+              "https://alpaca.mnaveedk.com/alpaca-main-graph-dark.png",
+              "https://alpaca.mnaveedk.com/alpaca-main-instruments-dark.png",
+              "https://alpaca.mnaveedk.com/alpaca-main-asset-dark.png"
+            ],
+            "url": "https://alpaca.mnaveedk.com/",
+            "codeRepository": "https://github.com/naveedkhan1998/alpaca-main",
+            "license": "https://opensource.org/licenses/MIT",
+            "programmingLanguage": ["Python", "TypeScript"],
+            "featureList": [
+              "Interactive TradingView Lightweight Charts with technical indicators",
+              "Options chain viewer with Greeks, dense view, and ITM/OTM filtering",
+              "Historical candle replay engine with variable playback speed",
+              "Real-time WebSocket market data streaming via Django Channels",
+              "PostgreSQL OHLCV persistence with SIP-first and IEX fallback",
+              "Celery and Beat background jobs with Redis caching",
+              "Docker Compose local stack and Nx monorepo tooling"
+            ],
+            "keywords": "Alpaca API, market data, Django, React, TradingView, options chain, chart replay, Docker Compose, Celery, Redis, Channels, Nx",
+            "author": {
+              "@type": "Person",
+              "name": "Naveed Khan",
+              "url": "https://mnaveedk.com"
+            },
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "sameAs": ["https://github.com/naveedkhan1998/alpaca-main"]
+          }
+        ]
       }
     </script>
   </head>

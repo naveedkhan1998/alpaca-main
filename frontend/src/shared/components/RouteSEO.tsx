@@ -3,24 +3,24 @@ import { useLocation } from 'react-router-dom';
 
 const PUBLIC_META: Record<string, { title: string; description: string }> = {
   '/app/login': {
-    title: 'Login',
+    title: 'Sign In',
     description:
-      'Sign in to the Alpaca API Wrapper to access your dashboard and real-time market tools.',
+      'Sign in to Alpaca Main to create custom watchlists, explore historical charts, and stream live market data.',
   },
   '/app/privacy': {
     title: 'Privacy Policy',
     description:
-      'Learn how the open-source Alpaca API Wrapper handles data when you self-host.',
+      'Learn how the open-source Alpaca Main application handles data in the public demo and when self-hosted.',
   },
   '/app/terms': {
     title: 'Terms of Use',
     description:
-      'Usage terms for the Alpaca API Wrapper, an open-source Alpaca starter.',
+      'Terms of use for Alpaca Main, an MIT-licensed open-source Alpaca API starter and market data platform.',
   },
   '/app/contact': {
     title: 'Contact',
     description:
-      'Get in touch regarding the Alpaca API Wrapper project, support, or collaboration.',
+      'Get in touch regarding Alpaca Main, open-source contributions, bug reports, or collaboration.',
   },
 };
 
@@ -49,10 +49,15 @@ export function RouteSEO() {
   }
 
   if (meta) {
+    const fullTitle = `${meta.title} | Alpaca Main`;
     return (
       <Helmet>
         <title>{meta.title}</title>
         <meta name="description" content={meta.description} />
+        <meta property="og:title" content={fullTitle} />
+        <meta property="og:description" content={meta.description} />
+        <meta name="twitter:title" content={fullTitle} />
+        <meta name="twitter:description" content={meta.description} />
       </Helmet>
     );
   }
