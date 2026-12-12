@@ -57,6 +57,9 @@ class TimeframeAggregator:
     _last_open_flush: dict[str, float] = field(
         default_factory=lambda: {tf: 0.0 for tf in const.TF_CFG if tf != const.TF_1T}
     )
+    _dirty: dict[str, set[tuple[int, datetime]]] = field(
+        default_factory=lambda: {tf: set() for tf in const.TF_CFG if tf != const.TF_1T}
+    )
     # Throttle for persisting open buckets; configurable
     open_flush_secs: float = 0.25
     database_rollup: bool = False
@@ -67,6 +70,11 @@ class TimeframeAggregator:
         self._open_flush_secs = self.open_flush_secs
         self._tf_acc = {tf: {} for tf in self.tf_cfg if tf != const.TF_1T}
         self._last_open_flush = dict.fromkeys(self._tf_acc, 0.0)
+        self._dirty = {tf: set() for tf in self._tf_acc}
+
+    def dirty_buckets(self) -> dict[str, set[tuple[int, datetime]]]:
+        """Return a snapshot of buckets modified since they were last persisted."""
+        return {tf: set(keys) for tf, keys in self._dirty.items() if keys}
 
     def reset_for_asset(self, asset_id: int) -> None:
         """
@@ -83,6 +91,7 @@ class TimeframeAggregator:
             keys_to_remove = [k for k in acc if k[0] == asset_id]
             for key in keys_to_remove:
                 acc.pop(key, None)
+            self._dirty[tf] = {k for k in self._dirty[tf] if k[0] != asset_id}
 
     def rollup_from_minutes(
         self, m1_map: dict[tuple[int, datetime], dict[str, Any]]
@@ -119,6 +128,7 @@ class TimeframeAggregator:
                     # including history from before this process started.
                     acc[key] = {}
                     touched[tf].add(key)
+                    self._dirty[tf].add(key)
                     continue
 
                 # Convert to Decimal for precision
@@ -155,6 +165,7 @@ class TimeframeAggregator:
                     )
 
                 touched[tf].add(key)
+                self._dirty[tf].add(key)
 
         return touched
 
@@ -202,6 +213,7 @@ class TimeframeAggregator:
                         if self.database_rollup:
                             self.repo.aggregate_to_timeframe(aid, tf, bucket_ts, end_ts)
                             self._publish_database_rollup(aid, tf, bucket_ts)
+                            self._dirty[tf].discard(key)
                             self._last_open_flush[tf] = now
                             continue
                         data = acc.get(key)
@@ -224,6 +236,8 @@ class TimeframeAggregator:
             if to_persist:
                 self.repo.upsert_aggregated(tf, to_persist, mode="snapshot")
                 publish_candle_dicts(tf, to_persist)
+                for item in to_persist:
+                    self._dirty[tf].discard((item["asset_id"], item["timestamp"]))
                 self._last_open_flush[tf] = now
 
     def flush_closed(self, latest_m1: datetime) -> None:
@@ -255,8 +269,10 @@ class TimeframeAggregator:
                             self.repo.aggregate_to_timeframe(aid, tf, bucket_ts, end_ts)
                             self._publish_database_rollup(aid, tf, bucket_ts)
                             acc.pop((aid, bucket_ts), None)
+                            self._dirty[tf].discard((aid, bucket_ts))
                             continue
                         closed_data = acc.pop((aid, bucket_ts), None)
+                        self._dirty[tf].discard((aid, bucket_ts))
                         if closed_data:
                             closed_candles = [
                                 {

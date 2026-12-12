@@ -300,7 +300,12 @@ class TestWebsocketClient:
 
             mock_ws.send.assert_called_once_with(
                 json.dumps(
-                    {"action": "subscribe", "trades": ["BTC/USD"], "bars": ["BTC/USD"]}
+                    {
+                        "action": "subscribe",
+                        "trades": ["BTC/USD"],
+                        "quotes": ["BTC/USD"],
+                        "bars": ["BTC/USD"],
+                    }
                 )
             )
 

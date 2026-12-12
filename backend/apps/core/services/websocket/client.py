@@ -262,7 +262,7 @@ class WebsocketClient:
                         self._restore_subscriptions("crypto")
                 elif typ == "subscription":
                     logger.info("Crypto now subscribed: %s", msg)
-                elif typ in ("t", "b"):  # trade or bar
+                elif typ in ("t", "q", "b"):  # trade, quote, or bar
                     self.message_buffer.put(msg)
                 else:
                     logger.debug("Unhandled crypto WS msg: %s", msg)
@@ -379,7 +379,12 @@ class WebsocketClient:
             return
         try:
             assert self.ws_crypto is not None
-            payload = {"action": action, "trades": symbols, "bars": symbols}
+            payload = {
+                "action": action,
+                "trades": symbols,
+                "quotes": symbols,
+                "bars": symbols,
+            }
             self.ws_crypto.send(json.dumps(payload))
             logger.info("→ crypto %s %s", action, symbols)
         except Exception as exc:  # noqa: BLE001
@@ -487,6 +492,14 @@ class WebsocketClient:
                         candle = self.bar_builder.ingest(aid, ts, msg, crypto=crypto)
                         if candle:
                             minutes[(aid, minute)] = candle
+                    elif crypto and msg.get("T") == "q":
+                        bp = Decimal(str(msg["bp"]))
+                        ap = Decimal(str(msg["ap"]))
+                        if bp.is_finite() and ap.is_finite() and bp > 0 and ap > 0:
+                            mid = (bp + ap) / Decimal("2")
+                            candle = self.bar_builder.ingest_quote(aid, ts, mid)
+                            if candle:
+                                minutes[(aid, minute)] = candle
                     elif msg.get("T") in {"b", "u"}:
                         candle = {
                             name: Decimal(str(msg[field]))
@@ -551,9 +564,11 @@ class WebsocketClient:
         if latest_ts is None and any(self.aggregator._tf_acc.values()):
             latest_ts = datetime.now(UTC).replace(second=0, microsecond=0)
         if latest_ts:
-            # Include previously throttled buckets, even when no further ticks arrive.
-            touched = {tf: set(acc) for tf, acc in self.aggregator._tf_acc.items()}
-            self.aggregator.persist_open(touched, latest_ts)
+            # Flush only buckets that changed since their last persist (including
+            # previously throttled buckets), avoiding redundant idle rollups/pushes.
+            touched = self.aggregator.dirty_buckets()
+            if touched:
+                self.aggregator.persist_open(touched, latest_ts)
             self.aggregator.flush_closed(latest_ts)
         for key in ready:
             self._replay_buffer.pop(key, None)

@@ -2,6 +2,7 @@
 
 Authoritative bars and updated bars replace these snapshots when available.
 Trade IDs are scoped by asset and exchange to deduplicate replayed prints.
+Crypto quotes update live OHLC midpoints without inflating trade volume.
 """
 
 from dataclasses import dataclass, field
@@ -18,8 +19,85 @@ class MinuteBarBuilder:
     _trades: dict[tuple[int, datetime], dict[tuple, dict[str, Any]]] = field(
         default_factory=dict
     )
+    _quotes: dict[tuple[int, datetime], dict[str, Any]] = field(default_factory=dict)
     _latest: dict[int, datetime] = field(default_factory=dict)
     _authoritative: dict[int, datetime] = field(default_factory=dict)
+
+    def _evict_and_check(self, asset_id: int, ts: datetime) -> datetime | None:
+        minute = ts.replace(second=0, microsecond=0)
+        self._latest[asset_id] = max(ts, self._latest.get(asset_id, ts))
+        cutoff = self._latest[asset_id] - self.retention
+        for key in list(self._trades):
+            if key[0] == asset_id and key[1] < cutoff:
+                del self._trades[key]
+        for key in list(self._quotes):
+            if key[0] == asset_id and key[1] < cutoff:
+                del self._quotes[key]
+        authoritative = self._authoritative.get(asset_id)
+        if minute < cutoff or (authoritative is not None and minute <= authoritative):
+            return None
+        return minute
+
+    def _build_snapshot(self, asset_id: int, minute: datetime) -> dict | None:
+        ledger = self._trades.get((asset_id, minute))
+        quote = self._quotes.get((asset_id, minute))
+
+        prices = (
+            sorted(
+                (t for t in ledger.values() if is_ohlc_eligible(t["conditions"])),
+                key=lambda t: t["ts"],
+            )
+            if ledger
+            else []
+        )
+
+        if not prices and quote is None:
+            return None
+
+        volume_trades = (
+            [t for t in ledger.values() if is_volume_eligible(t["conditions"])]
+            if ledger
+            else []
+        )
+        volume = sum((t["size"] for t in volume_trades), Decimal("0"))
+        notional = sum((t["price"] * t["size"] for t in volume_trades), Decimal("0"))
+
+        if prices and quote is None:
+            open_px = prices[0]["price"]
+            high_px = max(t["price"] for t in prices)
+            low_px = min(t["price"] for t in prices)
+            close_px = prices[-1]["price"]
+        elif quote is not None and not prices:
+            open_px = quote["open"]
+            high_px = quote["high"]
+            low_px = quote["low"]
+            close_px = quote["close"]
+        else:
+            assert quote is not None
+            first_trade = prices[0]
+            last_trade = prices[-1]
+            open_px = (
+                first_trade["price"]
+                if first_trade["ts"] <= quote["open_ts"]
+                else quote["open"]
+            )
+            high_px = max(max(t["price"] for t in prices), quote["high"])
+            low_px = min(min(t["price"] for t in prices), quote["low"])
+            close_px = (
+                last_trade["price"]
+                if last_trade["ts"] >= quote["close_ts"]
+                else quote["close"]
+            )
+
+        return {
+            "open": open_px,
+            "high": high_px,
+            "low": low_px,
+            "close": close_px,
+            "volume": volume,
+            "trade_count": len(volume_trades),
+            "vwap": notional / volume if volume else None,
+        }
 
     def ingest(
         self, asset_id: int, ts: datetime, trade: dict, *, crypto: bool = False
@@ -30,14 +108,8 @@ class MinuteBarBuilder:
             raise ValueError(
                 "Trade price and size must be finite, with price > 0 and size >= 0"
             )
-        minute = ts.replace(second=0, microsecond=0)
-        self._latest[asset_id] = max(ts, self._latest.get(asset_id, ts))
-        cutoff = self._latest[asset_id] - self.retention
-        for key in list(self._trades):
-            if key[0] == asset_id and key[1] < cutoff:
-                del self._trades[key]
-        authoritative = self._authoritative.get(asset_id)
-        if minute < cutoff or (authoritative is not None and minute <= authoritative):
+        minute = self._evict_and_check(asset_id, ts)
+        if minute is None:
             return None
         ledger = self._trades.setdefault((asset_id, minute), {})
         trade_id = trade.get("i")
@@ -53,31 +125,40 @@ class MinuteBarBuilder:
             "size": size,
             "conditions": [] if crypto else trade.get("c", []),
         }
-        prices = sorted(
-            (t for t in ledger.values() if is_ohlc_eligible(t["conditions"])),
-            key=lambda t: t["ts"],
-        )
-        if not prices:
+        return self._build_snapshot(asset_id, minute)
+
+    def ingest_quote(self, asset_id: int, ts: datetime, price: Decimal) -> dict | None:
+        """Update provisional minute OHLC from a quote midpoint without adding volume."""
+        if not price.is_finite() or price <= 0:
+            raise ValueError("Quote price must be finite and > 0")
+        minute = self._evict_and_check(asset_id, ts)
+        if minute is None:
             return None
-        volume_trades = [
-            t for t in ledger.values() if is_volume_eligible(t["conditions"])
-        ]
-        volume = sum((t["size"] for t in volume_trades), Decimal("0"))
-        notional = sum((t["price"] * t["size"] for t in volume_trades), Decimal("0"))
-        return {
-            "open": prices[0]["price"],
-            "high": max(t["price"] for t in prices),
-            "low": min(t["price"] for t in prices),
-            "close": prices[-1]["price"],
-            "volume": volume,
-            "trade_count": len(volume_trades),
-            "vwap": notional / volume if volume else None,
-        }
+        key = (asset_id, minute)
+        existing = self._quotes.get(key)
+        if existing is None:
+            self._quotes[key] = {
+                "open": price,
+                "open_ts": ts,
+                "high": price,
+                "low": price,
+                "close": price,
+                "close_ts": ts,
+            }
+        else:
+            if ts < existing["open_ts"]:
+                existing["open"] = price
+                existing["open_ts"] = ts
+            if price > existing["high"]:
+                existing["high"] = price
+            if price < existing["low"]:
+                existing["low"] = price
+            if ts >= existing["close_ts"]:
+                existing["close"] = price
+                existing["close_ts"] = ts
+        return self._build_snapshot(asset_id, minute)
 
     def mark_authoritative(self, asset_id: int, minute: datetime) -> None:
         self._authoritative[asset_id] = max(
             minute, self._authoritative.get(asset_id, minute)
         )
-        for key in list(self._trades):
-            if key[0] == asset_id and key[1] <= minute:
-                del self._trades[key]
