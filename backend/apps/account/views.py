@@ -1,8 +1,12 @@
+import time
+
+from django.conf import settings
 from django.contrib.auth import authenticate
 from django.core.cache import cache
 from django.core.files.base import ContentFile
 from google.auth.transport import requests
 from google.oauth2 import id_token
+import jwt
 import requests as NormalRequests
 from rest_framework import generics, status
 from rest_framework.decorators import permission_classes
@@ -248,3 +252,59 @@ class UserChangePassword(APIView):
             )
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class RealtimeTokenView(APIView):
+    """Mint a short-lived Centrifugo HS256 connection JWT.
+
+    Authenticated users receive a user-scoped token and personal channel.
+    Unauthenticated/guest users receive an anonymous token (``sub=""``) that
+    can subscribe only to public ``candles:*`` and ``market:*`` channels.
+    """
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        enabled = bool(getattr(settings, "CENTRIFUGO_ENABLED", False))
+        secret = getattr(settings, "CENTRIFUGO_TOKEN_HMAC_SECRET_KEY", "")
+        ws_url = getattr(
+            settings, "CENTRIFUGO_WS_URL", "ws://localhost:8001/connection/websocket"
+        )
+        ttl = int(getattr(settings, "CENTRIFUGO_TOKEN_TTL_SECONDS", 900))
+        is_authenticated = bool(request.user and request.user.is_authenticated)
+        sub = str(request.user.id) if is_authenticated else ""
+        user_channel = f"personal:user#{request.user.id}" if is_authenticated else ""
+
+        if not enabled or not secret:
+            return Response(
+                {
+                    "enabled": False,
+                    "token": None,
+                    "ws_url": ws_url,
+                    "user_channel": user_channel,
+                },
+                status=status.HTTP_200_OK,
+            )
+
+        now = int(time.time())
+        token = jwt.encode(
+            {
+                "sub": sub,
+                "iat": now,
+                "exp": now + ttl,
+            },
+            secret,
+            algorithm="HS256",
+        )
+        if isinstance(token, bytes):
+            token = token.decode("utf-8")
+
+        return Response(
+            {
+                "enabled": True,
+                "token": token,
+                "ws_url": ws_url,
+                "user_channel": user_channel,
+            },
+            status=status.HTTP_200_OK,
+        )

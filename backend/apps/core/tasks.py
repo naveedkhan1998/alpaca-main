@@ -330,6 +330,10 @@ def alpaca_sync_task(asset_classes: list = None, batch_size: int = 1000):
         sync_status.is_syncing = False
         sync_status.save()
 
+        from apps.core.services.realtime_push import publish_market_invalidation
+
+        publish_market_invalidation(["SyncStatus", "Asset"])
+
         logger.info(f"Asset sync completed: {result}")
         return result
 

@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
+from apps.core.services.realtime_push import publish_candle_dicts
 from main import const
 
 from .backfill import BackfillGuard
@@ -220,6 +221,7 @@ class TimeframeAggregator:
 
             if to_persist:
                 self.repo.upsert_aggregated(tf, to_persist, mode="snapshot")
+                publish_candle_dicts(tf, to_persist)
                 self._last_open_flush[tf] = now
 
     def flush_closed(self, latest_m1: datetime) -> None:
@@ -253,17 +255,19 @@ class TimeframeAggregator:
                             continue
                         closed_data = acc.pop((aid, bucket_ts), None)
                         if closed_data:
+                            closed_candles = [
+                                {
+                                    "asset_id": aid,
+                                    "timestamp": bucket_ts,
+                                    **closed_data,
+                                }
+                            ]
                             self.repo.upsert_aggregated(
                                 tf,
-                                [
-                                    {
-                                        "asset_id": aid,
-                                        "timestamp": bucket_ts,
-                                        **closed_data,
-                                    }
-                                ],
+                                closed_candles,
                                 mode="snapshot",
                             )
+                            publish_candle_dicts(tf, closed_candles)
                             if self.logger:
                                 self.logger.info(
                                     "Persisted closed %s bucket for asset_id=%s at %s",

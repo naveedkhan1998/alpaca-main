@@ -17,7 +17,24 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLazyGetAssetCandlesV3Query } from '@/api/assetService';
+import {
+  useRealtimeChannel,
+  useRealtimeConnected,
+} from '@/realtime/useRealtime';
 import type { Candle, CompactCandlesResponse } from '@/types/common-types';
+
+const MINUTES_TO_TF: Record<number, string> = {
+  1: '1T',
+  5: '5T',
+  15: '15T',
+  30: '30T',
+  60: '1H',
+  240: '4H',
+  1440: '1D',
+};
+
+const CONNECTED_SAFETY_POLL_MS = 30_000;
+const DISCONNECTED_POLL_MS = 2_000;
 
 interface UseCandlesV3Params {
   assetId?: string | number;
@@ -242,12 +259,69 @@ export function useCandlesV3({
     loadInitial();
   }, [loadInitial]);
 
-  // Auto-refresh at 2s intervals when enabled
+  // Subscribe to live Centrifugo candle updates for this asset + timeframe
+  const realtimeConnected = useRealtimeConnected();
+  const tfLabel = MINUTES_TO_TF[timeframe];
+  const candleChannel =
+    autoRefresh && assetId && tfLabel ? `candles:${assetId}:${tfLabel}` : null;
+
+  const handleRealtimeCandles = useCallback((payload: unknown) => {
+    if (!payload || typeof payload !== 'object') return;
+    const msg = payload as { type?: string; candles?: Candle[] };
+    if (msg.type !== 'candles' || !Array.isArray(msg.candles)) return;
+    if (msg.candles.length === 0) return;
+
+    setCandles(prev => {
+      const byEpoch = new Map<number, Candle>();
+      for (const c of prev) {
+        const t = new Date(c.timestamp || c.date).getTime();
+        if (!Number.isNaN(t)) byEpoch.set(t, c);
+      }
+      for (const incoming of msg.candles!) {
+        const iso = incoming.timestamp || incoming.date;
+        const t = new Date(iso).getTime();
+        if (Number.isNaN(t)) continue;
+        const existing = byEpoch.get(t);
+        byEpoch.set(t, {
+          ...(existing ?? {}),
+          ...incoming,
+          timestamp: existing?.timestamp ?? iso,
+          date: existing?.date ?? iso,
+        });
+      }
+      return Array.from(byEpoch.values()).sort(
+        (a, b) =>
+          new Date(b.timestamp || b.date).getTime() -
+          new Date(a.timestamp || a.date).getTime()
+      );
+    });
+  }, []);
+
+  useRealtimeChannel(candleChannel, handleRealtimeCandles, fetchLatest);
+
+  // Auto-refresh (only when tab is visible; relaxed to 30s safety-net when WS is connected)
   useEffect(() => {
     if (!autoRefresh) return;
-    const id = window.setInterval(() => fetchLatest(), 2000);
-    return () => window.clearInterval(id);
-  }, [autoRefresh, fetchLatest]);
+    const pollMs = realtimeConnected
+      ? CONNECTED_SAFETY_POLL_MS
+      : DISCONNECTED_POLL_MS;
+    const handleTick = () => {
+      if (document.visibilityState === 'visible') {
+        fetchLatest();
+      }
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchLatest();
+      }
+    };
+    const id = window.setInterval(handleTick, pollMs);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [autoRefresh, fetchLatest, realtimeConnected]);
 
   // Provide data in legacy format for chart components
   const data = useMemo(

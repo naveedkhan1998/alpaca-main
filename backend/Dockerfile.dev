@@ -36,6 +36,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy the populated venv
 COPY --from=builder $VENV_PATH $VENV_PATH
 
+# Copy static Centrifugo v6 binary for co-located realtime push on Render
+COPY --from=centrifugo/centrifugo:v6 /usr/local/bin/centrifugo /usr/local/bin/centrifugo
+
 WORKDIR /app
 COPY . /app
 

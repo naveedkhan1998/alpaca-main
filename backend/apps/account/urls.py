@@ -3,6 +3,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 
 from .views import (
     GoogleLoginView,
+    RealtimeTokenView,
     SendPasswordResetEmailView,
     UserChangePassword,
     UserChangePasswordView,
@@ -37,6 +38,7 @@ urlpatterns = [
         name="password_reset_confirm",
     ),
     path("social/google/", GoogleLoginView.as_view(), name="google_login"),
+    path("realtime-token/", RealtimeTokenView.as_view(), name="realtime_token"),
 ]
 
 # www.abc.com/account/login/
