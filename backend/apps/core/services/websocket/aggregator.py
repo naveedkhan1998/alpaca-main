@@ -7,10 +7,7 @@ from decimal import Decimal
 from typing import Any
 
 from apps.core.services.realtime_push import is_enabled as is_realtime_enabled
-from apps.core.services.realtime_push import (
-    is_enabled as is_realtime_enabled,
-    publish_candle_dicts,
-)
+from apps.core.services.realtime_push import publish_candle_dicts
 from main import const
 
 from .backfill import BackfillGuard
