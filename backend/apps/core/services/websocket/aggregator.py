@@ -6,7 +6,11 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
-from apps.core.services.realtime_push import publish_candle_dicts
+from apps.core.services.realtime_push import is_enabled as is_realtime_enabled
+from apps.core.services.realtime_push import (
+    is_enabled as is_realtime_enabled,
+    publish_candle_dicts,
+)
 from main import const
 
 from .backfill import BackfillGuard
@@ -200,6 +204,7 @@ class TimeframeAggregator:
                     if self.backfill.is_historical_complete(aid, tf, bucket_ts):
                         if self.database_rollup:
                             self.repo.aggregate_to_timeframe(aid, tf, bucket_ts, end_ts)
+                            self._publish_database_rollup(aid, tf, bucket_ts)
                             self._last_open_flush[tf] = now
                             continue
                         data = acc.get(key)
@@ -251,6 +256,7 @@ class TimeframeAggregator:
                     if self.backfill.is_historical_complete(aid, tf, bucket_ts):
                         if self.database_rollup:
                             self.repo.aggregate_to_timeframe(aid, tf, bucket_ts, end_ts)
+                            self._publish_database_rollup(aid, tf, bucket_ts)
                             acc.pop((aid, bucket_ts), None)
                             continue
                         closed_data = acc.pop((aid, bucket_ts), None)
@@ -283,6 +289,44 @@ class TimeframeAggregator:
                                 tf,
                                 aid,
                             )
+
+    def _publish_database_rollup(
+        self, asset_id: int, timeframe: str, bucket_ts: datetime
+    ) -> None:
+        """Fetch and publish a freshly rolled-up higher-TF candle to Centrifugo."""
+        if not is_realtime_enabled():
+            return
+        try:
+            from apps.core.models import AggregatedCandle
+
+            row = (
+                AggregatedCandle.objects.filter(
+                    asset_id=asset_id,
+                    timeframe=timeframe,
+                    timestamp=bucket_ts,
+                )
+                .values(
+                    "asset_id",
+                    "timestamp",
+                    "open",
+                    "high",
+                    "low",
+                    "close",
+                    "volume",
+                    "trade_count",
+                    "vwap",
+                )
+                .first()
+            )
+            if row:
+                publish_candle_dicts(timeframe, [row])
+        except Exception:  # noqa: BLE001
+            if self.logger:
+                self.logger.debug(
+                    "Failed to publish rolled-up %s candle for asset_id=%s",
+                    timeframe,
+                    asset_id,
+                )
 
     @staticmethod
     def _to_decimal(value: Any) -> Decimal | None:
