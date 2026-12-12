@@ -34,8 +34,11 @@ _DRAIN_WAIT_SECONDS = 0.05
 MARKET_EVENTS_CHANNEL = "market:events"
 
 
-def _is_enabled() -> bool:
+def is_enabled() -> bool:
     return bool(getattr(settings, "CENTRIFUGO_ENABLED", False))
+
+
+_is_enabled = is_enabled
 
 
 class _RealtimePublisher:
