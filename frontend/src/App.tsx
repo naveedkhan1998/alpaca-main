@@ -42,6 +42,7 @@ import AnnouncementBanner from '@/components/AnnouncementBanner';
 import { DefaultSEO } from '@/components/DefaultSEO';
 import { RouteSEO } from '@/components/RouteSEO';
 import { setGuestMode as persistGuestMode } from '@/lib/guestMode';
+import { RealtimeProvider } from '@/realtime/RealtimeProvider';
 
 // Subtle page transition loading component
 const PageLoadingFallback = () => (
@@ -216,6 +217,7 @@ export default function App() {
         <DefaultSEO />
         <RouteSEO />
         <PageTracker />
+        <RealtimeProvider />
         <GoogleOAuthProvider clientId={clientId}>
           <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
             <AnnouncementBanner />

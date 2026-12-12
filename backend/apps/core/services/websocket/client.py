@@ -14,6 +14,8 @@ from django.db import close_old_connections
 import websocket
 
 from apps.core.services.alpaca_service import AlpacaService
+from apps.core.services.realtime_push import publish_candle_dicts
+from main import const
 from main.cache_keys import cache_keys
 from main.settings.base import APCA_API_KEY, APCA_API_SECRET_KEY
 
@@ -535,13 +537,15 @@ class WebsocketClient:
             else:
                 ready[key] = candle
         if ready:
+            minute_candles = [
+                {"asset_id": aid, "timestamp": ts, **data}
+                for (aid, ts), data in ready.items()
+            ]
             self.repo.upsert_minutes(
-                [
-                    {"asset_id": aid, "timestamp": ts, **data}
-                    for (aid, ts), data in ready.items()
-                ],
+                minute_candles,
                 mode="snapshot",
             )
+            publish_candle_dicts(const.TF_1T, minute_candles)
             self.aggregator.rollup_from_minutes(ready)
         latest_ts = max((ts for _aid, ts in minutes), default=None)
         if latest_ts is None and any(self.aggregator._tf_acc.values()):

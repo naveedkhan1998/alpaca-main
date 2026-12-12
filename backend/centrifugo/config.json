@@ -1,0 +1,47 @@
+{
+  "client": {
+    "allowed_origins": ["*"]
+  },
+  "http_api": {
+    "disabled": false
+  },
+  "health": {
+    "enabled": true
+  },
+  "channel": {
+    "without_namespace": {
+      "allow_subscribe_for_client": false,
+      "allow_publish_for_client": false
+    },
+    "namespaces": [
+      {
+        "name": "candles",
+        "allow_subscribe_for_client": true,
+        "allow_publish_for_client": false,
+        "allow_history_for_client": true,
+        "history_size": 20,
+        "history_ttl": "60s",
+        "force_recovery": true
+      },
+      {
+        "name": "market",
+        "allow_subscribe_for_client": true,
+        "allow_publish_for_client": false,
+        "allow_history_for_client": true,
+        "history_size": 20,
+        "history_ttl": "60s",
+        "force_recovery": true
+      },
+      {
+        "name": "personal",
+        "allow_subscribe_for_client": true,
+        "allow_publish_for_client": false,
+        "allow_user_limited_channels": true,
+        "allow_history_for_client": true,
+        "history_size": 20,
+        "history_ttl": "60s",
+        "force_recovery": true
+      }
+    ]
+  }
+}

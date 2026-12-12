@@ -231,3 +231,20 @@ LOGGING = {
 
 APCA_API_KEY = os.getenv("APCA_API_KEY")
 APCA_API_SECRET_KEY = os.getenv("APCA_API_SECRET_KEY")
+
+# Centrifugo v6 realtime push configuration (fail-open when disabled/unreachable)
+CENTRIFUGO_ENABLED = os.getenv("CENTRIFUGO_ENABLED", "true").lower() in {
+    "1",
+    "true",
+    "yes",
+}
+CENTRIFUGO_API_URL = os.getenv("CENTRIFUGO_API_URL", "http://centrifugo:8000/api")
+CENTRIFUGO_API_KEY = os.getenv("CENTRIFUGO_API_KEY", "dev-centrifugo-api-key-change-me")
+CENTRIFUGO_TOKEN_HMAC_SECRET_KEY = os.getenv(
+    "CENTRIFUGO_TOKEN_HMAC_SECRET_KEY",
+    "dev-centrifugo-hmac-secret-key-32-bytes-minimum",
+)
+CENTRIFUGO_WS_URL = os.getenv(
+    "CENTRIFUGO_WS_URL", "ws://localhost:8001/connection/websocket"
+)
+CENTRIFUGO_TOKEN_TTL_SECONDS = int(os.getenv("CENTRIFUGO_TOKEN_TTL_SECONDS", "900"))

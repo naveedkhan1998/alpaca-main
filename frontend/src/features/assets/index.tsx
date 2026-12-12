@@ -31,6 +31,7 @@ import {
 } from '@/api/assetService';
 import { useToast } from '@/hooks/useToast';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
+import { useRealtimePollInterval } from '@/realtime/useRealtime';
 
 export const AssetsPage: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -39,9 +40,14 @@ export const AssetsPage: React.FC = () => {
   const { toast } = useToast();
   const accessToken = useAppSelector(getCurrentToken);
 
-  // Sync status with frequent polling to catch sync completion
+  // Sync status: relaxed to 30s safety-net when realtime push is connected
+  const syncPollInterval = useRealtimePollInterval(
+    5000,
+    30_000,
+    Boolean(accessToken)
+  );
   const { data: syncStatus } = useGetSyncStatusQuery(undefined, {
-    pollingInterval: 5000, // Poll every 5 seconds
+    pollingInterval: syncPollInterval,
     skip: !accessToken,
   });
   const [syncAssets, { isLoading: isSyncing }] = useSyncAssetsMutation();

@@ -104,8 +104,34 @@ services:
         condition: service_started
       redis:
         condition: service_healthy
+      centrifugo:
+        condition: service_healthy
     entrypoint: ["bash", "./scripts/run_websocket.sh"]
     restart: always
+
+  centrifugo:
+    image: centrifugo/centrifugo:v6
+    container_name: alpaca-centrifugo
+    env_file:
+      - ./.envs/.env
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./backend/centrifugo/config.json:/centrifugo/config.json:ro
+    entrypoint:
+      - sh
+      - -c
+      - |
+        export CENTRIFUGO_HTTP_API_KEY="$${CENTRIFUGO_API_KEY:-dev-centrifugo-api-key-change-me}"
+        export CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY="$${CENTRIFUGO_TOKEN_HMAC_SECRET_KEY:-dev-centrifugo-hmac-secret-key-32-bytes-minimum}"
+        unset CENTRIFUGO_API_KEY CENTRIFUGO_TOKEN_HMAC_SECRET_KEY CENTRIFUGO_API_URL CENTRIFUGO_WS_URL CENTRIFUGO_ENABLED CENTRIFUGO_TOKEN_TTL_SECONDS
+        exec centrifugo -c /centrifugo/config.json
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
 
   # pgadmin:
   #   image: dpage/pgadmin4:latest

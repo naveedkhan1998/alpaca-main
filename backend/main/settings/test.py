@@ -65,3 +65,6 @@ SIMPLE_JWT.update(
         "SIGNING_KEY": SECRET_KEY,
     }
 )
+
+# Disable Centrifugo realtime push during tests unless explicitly overridden
+CENTRIFUGO_ENABLED = False
