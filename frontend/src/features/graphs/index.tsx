@@ -119,7 +119,8 @@ const GraphsPage: React.FC = () => {
   } = useCandlesV3({
     assetId: asset?.id ?? normalizedAssetId,
     timeframe,
-    autoRefresh: autoRefresh && !isGuest,
+    autoRefresh,
+    disableHttpPolling: isGuest,
   });
 
   const { seriesData, volumeData, hasValidVolume } = useDerivedSeries({
@@ -310,12 +311,6 @@ const GraphsPage: React.FC = () => {
     if (activeAssetId == null || activeAssetClass == null) return;
     setOptionsOpen(activeAssetClass === 'us_equity');
   }, [activeAssetId, activeAssetClass]);
-
-  useEffect(() => {
-    if (isGuest && autoRefresh) {
-      dispatch(setAutoRefresh(false));
-    }
-  }, [autoRefresh, dispatch, isGuest]);
 
   useEffect(() => {
     if (isReplayPlaying && autoRefresh) {

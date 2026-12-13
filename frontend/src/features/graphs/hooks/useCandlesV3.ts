@@ -40,6 +40,7 @@ interface UseCandlesV3Params {
   assetId?: string | number;
   timeframe: number; // 1, 5, 15, 30, 60, 240, 1440
   autoRefresh: boolean;
+  disableHttpPolling?: boolean;
   initialLimit?: number;
   loadMoreLimit?: number;
 }
@@ -98,6 +99,7 @@ export function useCandlesV3({
   assetId,
   timeframe,
   autoRefresh,
+  disableHttpPolling = false,
   initialLimit = 1000,
   loadMoreLimit = 1000,
 }: UseCandlesV3Params) {
@@ -299,9 +301,10 @@ export function useCandlesV3({
 
   useRealtimeChannel(candleChannel, handleRealtimeCandles, fetchLatest);
 
-  // Auto-refresh (only when tab is visible; relaxed to 30s safety-net when WS is connected)
+  // Auto-refresh (only when tab is visible; relaxed to 30s safety-net when WS is connected;
+  // skipped for guests so they get live WS push without hitting HTTP rate limits)
   useEffect(() => {
-    if (!autoRefresh) return;
+    if (!autoRefresh || disableHttpPolling) return;
     const pollMs = realtimeConnected
       ? CONNECTED_SAFETY_POLL_MS
       : DISCONNECTED_POLL_MS;
@@ -321,7 +324,7 @@ export function useCandlesV3({
       window.clearInterval(id);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [autoRefresh, fetchLatest, realtimeConnected]);
+  }, [autoRefresh, disableHttpPolling, fetchLatest, realtimeConnected]);
 
   // Provide data in legacy format for chart components
   const data = useMemo(
