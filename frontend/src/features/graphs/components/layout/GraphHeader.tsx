@@ -26,7 +26,6 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from 'src/app/hooks';
-import { getIsGuest } from 'src/features/auth/authSlice';
 import {
   selectAutoRefresh,
   selectIsFullscreen,
@@ -37,7 +36,6 @@ import {
 import { Asset } from '@/types/common-types';
 import { ModeToggle } from '@/components/ModeToggle';
 import { useIsMobile } from '@/hooks/useMobile';
-import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { cn } from '@/lib/utils';
 
 interface GraphHeaderProps {
@@ -85,8 +83,6 @@ const GraphHeader: React.FC<GraphHeaderProps> = ({
   const showVolume = useAppSelector(selectShowVolume);
   const isFullscreen = useAppSelector(selectIsFullscreen);
   const isMobile = useIsMobile();
-  const isGuest = useAppSelector(getIsGuest);
-  const requireAuth = useRequireAuth();
   const {
     enabled: replayEnabled,
     playing: replayPlaying,
@@ -102,8 +98,6 @@ const GraphHeader: React.FC<GraphHeaderProps> = ({
   const isPositive = priceChange >= 0;
 
   const handleToggleAutoRefresh = () => {
-    if (!requireAuth('enable live updates')) return;
-    if (isGuest) return;
     dispatch(setAutoRefresh(!autoRefresh));
   };
 
@@ -204,11 +198,7 @@ const GraphHeader: React.FC<GraphHeaderProps> = ({
                             : 'text-muted-foreground hover:text-foreground'
                       )}
                       aria-label={
-                        isGuest
-                          ? 'Log in to enable live updates'
-                          : autoRefresh
-                            ? 'Pause Live Data'
-                            : 'Enable Live Data'
+                        autoRefresh ? 'Pause Live Data' : 'Enable Live Data'
                       }
                     >
                       <span
@@ -232,11 +222,7 @@ const GraphHeader: React.FC<GraphHeaderProps> = ({
                     </button>
                   </TooltipTrigger>
                   <TooltipContent className="rounded-none text-[10px] font-mono uppercase tracking-wider">
-                    {isGuest
-                      ? 'Log in to enable live updates'
-                      : autoRefresh
-                        ? 'Pause Live Data'
-                        : 'Enable Live Data'}
+                    {autoRefresh ? 'Pause Live Data' : 'Enable Live Data'}
                   </TooltipContent>
                 </Tooltip>
               )}

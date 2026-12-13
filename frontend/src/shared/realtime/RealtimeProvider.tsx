@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useAppDispatch, useAppSelector } from 'src/app/hooks';
-import { getCurrentToken, getIsGuest } from 'src/features/auth/authSlice';
+import { getCurrentToken } from 'src/features/auth/authSlice';
 import { baseApi } from '@/api/baseApi';
 import { getToken } from '@/api/auth';
 import { getApiBaseUrl } from '@/lib/environment';
@@ -45,16 +45,10 @@ async function fetchRealtimeToken(): Promise<RealtimeTokenPayload | null> {
 export function RealtimeProvider() {
   const dispatch = useAppDispatch();
   const accessToken = useAppSelector(getCurrentToken);
-  const isGuest = useAppSelector(getIsGuest);
   const pendingTagsRef = useRef<Set<string>>(new Set());
   const flushTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!accessToken && !isGuest) {
-      realtimeManager.disconnect();
-      return;
-    }
-
     let cancelled = false;
     const unsubscribers: Array<() => void> = [];
     const pendingTags = pendingTagsRef.current;
@@ -146,7 +140,7 @@ export function RealtimeProvider() {
       pendingTags.clear();
       realtimeManager.disconnect();
     };
-  }, [accessToken, isGuest, dispatch]);
+  }, [accessToken, dispatch]);
 
   return null;
 }
