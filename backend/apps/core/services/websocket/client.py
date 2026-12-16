@@ -232,7 +232,7 @@ class WebsocketClient:
                         self._restore_subscriptions("stocks")
                 elif typ == "subscription":
                     logger.info("Stocks now subscribed: %s", msg)
-                elif typ in ("t", "b", "u"):
+                elif typ in ("t", "q", "b", "u"):
                     self.message_buffer.put(msg)
                 else:
                     logger.debug("Unhandled stocks WS msg: %s", msg)
@@ -361,6 +361,7 @@ class WebsocketClient:
             payload = {
                 "action": action,
                 "trades": symbols,
+                "quotes": symbols,
                 "bars": symbols,
                 "updatedBars": symbols,
             }
@@ -492,10 +493,16 @@ class WebsocketClient:
                         candle = self.bar_builder.ingest(aid, ts, msg, crypto=crypto)
                         if candle:
                             minutes[(aid, minute)] = candle
-                    elif crypto and msg.get("T") == "q":
+                    elif msg.get("T") == "q":
                         bp = Decimal(str(msg["bp"]))
                         ap = Decimal(str(msg["ap"]))
-                        if bp.is_finite() and ap.is_finite() and bp > 0 and ap > 0:
+                        if (
+                            bp.is_finite()
+                            and ap.is_finite()
+                            and bp > 0
+                            and ap >= bp
+                            and (ap - bp) <= bp * Decimal("0.05")
+                        ):
                             mid = (bp + ap) / Decimal("2")
                             candle = self.bar_builder.ingest_quote(aid, ts, mid)
                             if candle:

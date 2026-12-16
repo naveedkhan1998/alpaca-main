@@ -278,6 +278,7 @@ class TestWebsocketClient:
                     {
                         "action": "subscribe",
                         "trades": ["AAPL", "GOOGL"],
+                        "quotes": ["AAPL", "GOOGL"],
                         "bars": ["AAPL", "GOOGL"],
                         "updatedBars": ["AAPL", "GOOGL"],
                     }
