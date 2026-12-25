@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ResizableHandle,
   ResizablePanel,
@@ -6,6 +6,7 @@ import {
 } from '@/components/ui/resizable';
 import PriceChartPanel from '../charts/PriceChartPanel';
 import IndicatorPanel from '../charts/IndicatorPanel';
+import PostCountsPanel, { PostCountsEmpty } from '../charts/PostCountsPanel';
 import OptionsChainPanel from './OptionsChainPanel';
 import { useIsMobile } from '@/hooks/useMobile';
 import type {
@@ -16,6 +17,10 @@ import type {
   HistogramData,
 } from 'lightweight-charts';
 import type { CalculatedIndicator } from '../../lib/indicators';
+import { usePostCounts } from '../../hooks/usePostCounts';
+import { isPostCountsEnabled } from '../../lib/postCounts';
+
+const EMPTY_DATES = new Map<number, string>();
 
 interface GraphPanelLayoutProps {
   // Data
@@ -50,6 +55,9 @@ interface GraphPanelLayoutProps {
 
   assetId?: number;
   symbol?: string;
+  assetClass?: string;
+  timeframe?: number;
+  candleDates?: Map<number, string>;
   currentPrice?: number;
   optionsOpen?: boolean;
   onToggleOptions?: () => void;
@@ -74,17 +82,28 @@ const GraphPanelLayout: React.FC<GraphPanelLayoutProps> = ({
   mainTimeScale,
   assetId,
   symbol,
+  assetClass,
+  timeframe = 0,
+  candleDates,
   currentPrice,
   optionsOpen = false,
   onToggleOptions,
 }) => {
   const isMobile = useIsMobile();
+
+  // Daily post counts (daily stock chart only)
+  const postCounts = usePostCounts(
+    symbol,
+    isPostCountsEnabled(timeframe, assetClass, symbol)
+  );
+  const candleTimes = useMemo(() => seriesData.map(p => p.time), [seriesData]);
+  const showPostCounts = postCounts.status !== 'hidden';
   // Calculate panel sizes
   const hasPanelIndicators = panelIndicators.length > 0;
-  const mainChartSize = hasPanelIndicators ? 70 : 100;
-  const indicatorSize = hasPanelIndicators
-    ? Math.floor((100 - mainChartSize) / panelIndicators.length)
-    : 0;
+  const lowerPanels = panelIndicators.length + (showPostCounts ? 1 : 0);
+  const mainChartSize = hasPanelIndicators || showPostCounts ? 70 : 100;
+  const indicatorSize =
+    lowerPanels > 0 ? Math.floor((100 - mainChartSize) / lowerPanels) : 0;
 
   return (
     <ResizablePanelGroup
@@ -145,6 +164,29 @@ const GraphPanelLayout: React.FC<GraphPanelLayoutProps> = ({
               </ResizablePanel>
             </React.Fragment>
           ))}
+
+          {/* Daily post counts */}
+          {showPostCounts && (
+            <>
+              <ResizableHandle
+                className="p-0 bg-border/80 transition-colors hover:bg-foreground/40"
+                withHandle
+              />
+              <ResizablePanel defaultSize={indicatorSize} minSize={8}>
+                {postCounts.status === 'ready' ? (
+                  <PostCountsPanel
+                    candleTimes={candleTimes}
+                    dateByTime={candleDates ?? EMPTY_DATES}
+                    series={postCounts.data.series}
+                    isDarkMode={isDarkMode}
+                    mainTimeScale={mainTimeScale}
+                  />
+                ) : (
+                  <PostCountsEmpty message={postCounts.message} />
+                )}
+              </ResizablePanel>
+            </>
+          )}
         </ResizablePanelGroup>
       </ResizablePanel>
 

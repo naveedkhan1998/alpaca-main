@@ -232,6 +232,15 @@ LOGGING = {
 APCA_API_KEY = os.getenv("APCA_API_KEY")
 APCA_API_SECRET_KEY = os.getenv("APCA_API_SECRET_KEY")
 
+# AssetFeed daily post counts (optional). Read on the server only.
+# Without a key the post counts endpoint reports "not_configured".
+ASSETFEED_API_KEY = os.getenv("ASSETFEED_API_KEY", "")
+ASSETFEED_API_URL = os.getenv(
+    "ASSETFEED_API_URL", "https://api.assetfeed.com/api/v2/get_chart_data"
+)
+# Days of history to request. Keep the default of 7 unless your key allows more.
+ASSETFEED_DAYS = int(os.getenv("ASSETFEED_DAYS", "7"))
+
 # Centrifugo v6 realtime push configuration (fail-open when disabled/unreachable)
 CENTRIFUGO_ENABLED = os.getenv("CENTRIFUGO_ENABLED", "true").lower() in {
     "1",
