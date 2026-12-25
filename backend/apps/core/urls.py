@@ -10,6 +10,7 @@ from .views import (
     TickViewSet,
     WatchListViewSet,
 )
+from .views.post_counts import PostCountsView
 
 router = DefaultRouter()
 router.register(r"alpaca", AlpacaAccountViewSet, basename="alpaca")
@@ -20,5 +21,6 @@ router.register(r"ticks", TickViewSet, basename="ticks")
 
 
 urlpatterns = [
+    path("post-counts/", PostCountsView.as_view(), name="post-counts"),
     path("", include(router.urls)),
 ]
