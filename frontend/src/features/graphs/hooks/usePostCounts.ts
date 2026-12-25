@@ -1,3 +1,5 @@
+import { useAppSelector } from 'src/app/hooks';
+import { getCurrentToken } from 'src/features/auth/authSlice';
 import { baseApi } from '@/api/baseApi';
 import { postCountsMessage, type PostCountsResponse } from '../lib/postCounts';
 
@@ -23,19 +25,20 @@ export type PostCountsState =
 /**
  * Loads daily post counts for a symbol.
  *
- * The indicator stays hidden while loading, on request errors and when the
- * server has no key. When the server could not return counts it shows a short
- * message that says why.
+ * The indicator is for signed-in users: guests make no request at all. It also
+ * stays hidden while loading, on request errors and when the server has no key.
+ * When the server could not return counts it shows a short message that says
+ * why.
  */
 export function usePostCounts(
   symbol: string | undefined,
   enabled: boolean
 ): PostCountsState {
-  const { data } = useGetPostCountsQuery(symbol ?? '', {
-    skip: !enabled || !symbol,
-  });
+  const signedIn = Boolean(useAppSelector(getCurrentToken));
+  const active = enabled && signedIn && Boolean(symbol);
+  const { data } = useGetPostCountsQuery(symbol ?? '', { skip: !active });
 
-  if (!enabled || !data) return { status: 'hidden' };
+  if (!active || !data) return { status: 'hidden' };
   if (!data.available) {
     // No key configured: the indicator is switched off.
     return data.reason === 'not_configured'

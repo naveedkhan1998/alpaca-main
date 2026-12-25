@@ -1,8 +1,11 @@
 """
 Daily post counts for a stock, served from the AssetFeed API.
 
-The API key is read on the server and never sent to the browser. The view
-proxies the upstream response and normalizes it:
+The API key is read on the server and never sent to the browser. Unlike the
+public chart data, this endpoint requires a signed-in user, because each call
+is made with the owner's key.
+
+The view proxies the upstream response and normalizes it:
 
 - only the date and the value are kept;
 - days that are not complete yet (today, UTC) are dropped;
@@ -23,10 +26,9 @@ import re
 from django.conf import settings
 from django.core.cache import cache
 import requests
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-
-from apps.core.permissions import PublicReadOnlyMixin
 
 logger = logging.getLogger(__name__)
 
@@ -103,12 +105,15 @@ def unavailable(symbol: str, reason: str) -> Response:
     )
 
 
-class PostCountsView(PublicReadOnlyMixin, APIView):
+class PostCountsView(APIView):
     """
     GET /api/core/post-counts/?symbol=AAPL
 
     Returns the number of posts per day that mention the stock.
+    Signed-in users only.
     """
+
+    permission_classes = [IsAuthenticated]
 
     def get(self, request):
         symbol = (request.query_params.get("symbol") or "").strip().upper()

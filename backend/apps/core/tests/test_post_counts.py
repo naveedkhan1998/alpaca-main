@@ -4,7 +4,9 @@ from unittest.mock import Mock, patch
 import pytest
 import requests
 from rest_framework.test import APIClient
+from rest_framework_simplejwt.tokens import AccessToken
 
+from apps.account.models import User
 from apps.core.views.post_counts import normalize_series
 
 URL = "/api/core/post-counts/"
@@ -34,7 +36,10 @@ def body(series, unit="mentions per day"):
 
 @pytest.fixture
 def client():
-    return APIClient()
+    """A signed-in client."""
+    result = APIClient()
+    result.force_authenticate(user=User(email="user@example.com", name="User"))
+    return result
 
 
 @pytest.fixture(autouse=True)
@@ -255,3 +260,51 @@ def test_successful_response_is_cached(client, api_key, settings):
         second = client.get(URL, {"symbol": "TEST"})
     assert first.json() == second.json()
     assert get.call_count == 1
+
+
+@pytest.mark.parametrize(
+    "header", [None, "Bearer not-a-real-token"], ids=["no-token", "bad-token"]
+)
+def test_signed_out_is_refused_without_calling_upstream(api_key, header):
+    visitor = APIClient()
+    if header:
+        visitor.credentials(HTTP_AUTHORIZATION=header)
+    with patch("apps.core.views.post_counts.requests.get") as get:
+        response = visitor.get(URL, {"symbol": "TEST"})
+    assert response.status_code == 401
+    assert "series" not in response.json()
+    get.assert_not_called()
+
+
+def test_signed_out_cannot_read_a_cached_answer(client, api_key, settings):
+    settings.CACHES = {
+        "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}
+    }
+    series = [{"date": "2026-01-13", "value": 40}]
+    with patch(
+        "apps.core.views.post_counts.requests.get",
+        return_value=upstream(200, body(series)),
+    ) as get:
+        assert client.get(URL, {"symbol": "CACHED"}).json()["series"] == series
+        response = APIClient().get(URL, {"symbol": "CACHED"})
+    assert response.status_code == 401
+    assert "series" not in response.json()
+    assert get.call_count == 1
+
+
+@pytest.mark.django_db
+def test_signed_in_with_a_login_token_gets_counts(api_key):
+    user = User.objects.create_user(
+        email="token@example.com", name="Token User", password="not-a-real-pass"
+    )
+    signed_in = APIClient()
+    signed_in.credentials(HTTP_AUTHORIZATION=f"Bearer {AccessToken.for_user(user)}")
+    series = [{"date": "2026-01-13", "value": 40}]
+    with patch(
+        "apps.core.views.post_counts.requests.get",
+        return_value=upstream(200, body(series)),
+    ) as get:
+        response = signed_in.get(URL, {"symbol": "TEST"})
+    assert response.status_code == 200
+    assert response.json()["series"] == series
+    get.assert_called_once()
