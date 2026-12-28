@@ -477,6 +477,8 @@ class WebsocketClient:
                 sym_to_id = self.subscriptions.asset_cache.copy()
                 id_to_class = self.subscriptions.asset_class_cache.copy()
             minutes = {}
+            dirty_minutes: set[tuple[int, datetime]] = set()
+            dirty_assets: set[int] = set()
             for msg in messages:
                 aid = sym_to_id.get(msg.get("S"))
                 if aid is None:
@@ -490,23 +492,30 @@ class WebsocketClient:
                         continue
                     minute = ts.replace(second=0, microsecond=0)
                     if msg.get("T") == "t":
-                        candle = self.bar_builder.ingest(aid, ts, msg, crypto=crypto)
-                        if candle:
-                            minutes[(aid, minute)] = candle
+                        self.bar_builder.ingest(
+                            aid, ts, msg, crypto=crypto, rebuild=False, evict=False
+                        )
+                        dirty_minutes.add((aid, minute))
+                        dirty_assets.add(aid)
                     elif msg.get("T") == "q":
                         bp = Decimal(str(msg["bp"]))
                         ap = Decimal(str(msg["ap"]))
+                        max_spread_pct = (
+                            Decimal("0.05") if crypto else Decimal("0.0015")
+                        )
                         if (
                             bp.is_finite()
                             and ap.is_finite()
                             and bp > 0
                             and ap >= bp
-                            and (ap - bp) <= bp * Decimal("0.05")
+                            and (ap - bp) <= bp * max_spread_pct
                         ):
                             mid = (bp + ap) / Decimal("2")
-                            candle = self.bar_builder.ingest_quote(aid, ts, mid)
-                            if candle:
-                                minutes[(aid, minute)] = candle
+                            self.bar_builder.ingest_quote(
+                                aid, ts, mid, rebuild=False, evict=False
+                            )
+                            dirty_minutes.add((aid, minute))
+                            dirty_assets.add(aid)
                     elif msg.get("T") in {"b", "u"}:
                         candle = {
                             name: Decimal(str(msg[field]))
@@ -529,6 +538,14 @@ class WebsocketClient:
                     logger.exception(
                         "Rejected malformed market data for asset_id=%s", aid
                     )
+            if dirty_assets:
+                self.bar_builder.evict_old(dirty_assets)
+            for aid, minute in dirty_minutes:
+                if (aid, minute) in minutes:
+                    continue
+                candle = self.bar_builder.build_snapshot(aid, minute)
+                if candle:
+                    minutes[(aid, minute)] = candle
             self._prepared_batch = (messages, minutes)
         elif self._prepared_batch[0] is not messages:
             raise RuntimeError(

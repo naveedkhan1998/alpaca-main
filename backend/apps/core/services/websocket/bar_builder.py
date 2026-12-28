@@ -23,20 +23,41 @@ class MinuteBarBuilder:
     _latest: dict[int, datetime] = field(default_factory=dict)
     _authoritative: dict[int, datetime] = field(default_factory=dict)
 
-    def _evict_and_check(self, asset_id: int, ts: datetime) -> datetime | None:
+    def evict_old(self, asset_ids: set[int] | None = None) -> None:
+        """Evict trade/quote ledgers older than retention (call once per batch)."""
+        targets = asset_ids if asset_ids is not None else set(self._latest.keys())
+        if not targets:
+            return
+        cutoffs = {
+            aid: self._latest[aid] - self.retention
+            for aid in targets
+            if aid in self._latest
+        }
+        if not cutoffs:
+            return
+        for store in (self._trades, self._quotes):
+            for key in [k for k in store if k[0] in cutoffs and k[1] < cutoffs[k[0]]]:
+                del store[key]
+
+    def _evict_and_check(
+        self, asset_id: int, ts: datetime, *, evict: bool = True
+    ) -> datetime | None:
         minute = ts.replace(second=0, microsecond=0)
         self._latest[asset_id] = max(ts, self._latest.get(asset_id, ts))
         cutoff = self._latest[asset_id] - self.retention
-        for key in list(self._trades):
-            if key[0] == asset_id and key[1] < cutoff:
-                del self._trades[key]
-        for key in list(self._quotes):
-            if key[0] == asset_id and key[1] < cutoff:
-                del self._quotes[key]
+        if evict:
+            self.evict_old({asset_id})
         authoritative = self._authoritative.get(asset_id)
         if minute < cutoff or (authoritative is not None and minute <= authoritative):
             return None
         return minute
+
+    def build_snapshot(self, asset_id: int, minute: datetime) -> dict | None:
+        """Build a provisional snapshot if ``minute`` is not yet authoritative."""
+        authoritative = self._authoritative.get(asset_id)
+        if authoritative is not None and minute <= authoritative:
+            return None
+        return self._build_snapshot(asset_id, minute)
 
     def _build_snapshot(self, asset_id: int, minute: datetime) -> dict | None:
         ledger = self._trades.get((asset_id, minute))
@@ -100,7 +121,14 @@ class MinuteBarBuilder:
         }
 
     def ingest(
-        self, asset_id: int, ts: datetime, trade: dict, *, crypto: bool = False
+        self,
+        asset_id: int,
+        ts: datetime,
+        trade: dict,
+        *,
+        crypto: bool = False,
+        rebuild: bool = True,
+        evict: bool = True,
     ) -> dict | None:
         price = Decimal(str(trade["p"]))
         size = Decimal(str(trade.get("s", 0)))
@@ -108,7 +136,7 @@ class MinuteBarBuilder:
             raise ValueError(
                 "Trade price and size must be finite, with price > 0 and size >= 0"
             )
-        minute = self._evict_and_check(asset_id, ts)
+        minute = self._evict_and_check(asset_id, ts, evict=evict)
         if minute is None:
             return None
         ledger = self._trades.setdefault((asset_id, minute), {})
@@ -125,13 +153,21 @@ class MinuteBarBuilder:
             "size": size,
             "conditions": [] if crypto else trade.get("c", []),
         }
-        return self._build_snapshot(asset_id, minute)
+        return self._build_snapshot(asset_id, minute) if rebuild else None
 
-    def ingest_quote(self, asset_id: int, ts: datetime, price: Decimal) -> dict | None:
+    def ingest_quote(
+        self,
+        asset_id: int,
+        ts: datetime,
+        price: Decimal,
+        *,
+        rebuild: bool = True,
+        evict: bool = True,
+    ) -> dict | None:
         """Update provisional minute OHLC from a quote midpoint without adding volume."""
         if not price.is_finite() or price <= 0:
             raise ValueError("Quote price must be finite and > 0")
-        minute = self._evict_and_check(asset_id, ts)
+        minute = self._evict_and_check(asset_id, ts, evict=evict)
         if minute is None:
             return None
         key = (asset_id, minute)
@@ -156,7 +192,7 @@ class MinuteBarBuilder:
             if ts >= existing["close_ts"]:
                 existing["close"] = price
                 existing["close_ts"] = ts
-        return self._build_snapshot(asset_id, minute)
+        return self._build_snapshot(asset_id, minute) if rebuild else None
 
     def mark_authoritative(self, asset_id: int, minute: datetime) -> None:
         self._authoritative[asset_id] = max(
