@@ -71,9 +71,9 @@ class WebsocketClient:
         import os as _os
 
         try:
-            _flush_secs = float(_os.getenv("WS_OPEN_FLUSH_SECS", "0.25"))
+            _flush_secs = float(_os.getenv("WS_OPEN_FLUSH_SECS", "2.0"))
         except Exception:
-            _flush_secs = 0.25
+            _flush_secs = 2.0
         self.aggregator = TimeframeAggregator(
             repo=self.repo,
             backfill=self.backfill_guard,
@@ -573,20 +573,26 @@ class WebsocketClient:
                     self._replay_buffer[key] = candle
             else:
                 ready[key] = candle
+        t_batch_start = time.monotonic()
         if ready:
             minute_candles = [
                 {"asset_id": aid, "timestamp": ts, **data}
                 for (aid, ts), data in ready.items()
             ]
+            t_upsert = time.monotonic()
             self.repo.upsert_minutes(
                 minute_candles,
                 mode="snapshot",
             )
+            upsert_s = time.monotonic() - t_upsert
             publish_candle_dicts(const.TF_1T, minute_candles)
             self.aggregator.rollup_from_minutes(ready)
+        else:
+            upsert_s = 0.0
         latest_ts = max((ts for _aid, ts in minutes), default=None)
         if latest_ts is None and any(self.aggregator._tf_acc.values()):
             latest_ts = datetime.now(UTC).replace(second=0, microsecond=0)
+        t_agg = time.monotonic()
         if latest_ts:
             # Flush only buckets that changed since their last persist (including
             # previously throttled buckets), avoiding redundant idle rollups/pushes.
@@ -594,6 +600,17 @@ class WebsocketClient:
             if touched:
                 self.aggregator.persist_open(touched, latest_ts)
             self.aggregator.flush_closed(latest_ts)
+        agg_s = time.monotonic() - t_agg
+        total_s = time.monotonic() - t_batch_start
+        if total_s >= 1.0:
+            logger.warning(
+                "Slow WS batch: msgs=%d minutes=%d total=%.2fs upsert=%.2fs agg=%.2fs",
+                len(messages),
+                len(ready),
+                total_s,
+                upsert_s,
+                agg_s,
+            )
         for key in ready:
             self._replay_buffer.pop(key, None)
         if latest_ts:

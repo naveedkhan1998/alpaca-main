@@ -61,8 +61,14 @@ class TimeframeAggregator:
         default_factory=lambda: {tf: set() for tf in const.TF_CFG if tf != const.TF_1T}
     )
     # Throttle for persisting open buckets; configurable
-    open_flush_secs: float = 0.25
+    open_flush_secs: float = 2.0
     database_rollup: bool = False
+    # Cap SQL rollup queries per persist_open() call so a large symbol universe
+    # cannot stall the single-threaded consumer loop and delay live 1T pushes.
+    max_database_rollups_per_flush: int = 8
+    _last_open_flush_by_key: dict[tuple[str, int, datetime], float] = field(
+        default_factory=dict
+    )
     _open_flush_secs: float = field(init=False)
 
     def __post_init__(self):
@@ -204,18 +210,43 @@ class TimeframeAggregator:
             acc = self._tf_acc.get(tf, {})
             to_persist: list[dict[str, Any]] = []
 
+            if self.database_rollup:
+                # Flush the least-recently-flushed dirty buckets up to the
+                # per-call budget; remaining keys stay in self._dirty[tf] and
+                # drain on subsequent cycles without blocking live 1T pushes.
+                budget = max(1, self.max_database_rollups_per_flush)
+                ordered_keys = sorted(
+                    keys,
+                    key=lambda k: self._last_open_flush_by_key.get((tf, k[0], k[1]), 0.0),
+                )
+                flushed = 0
+                for key in ordered_keys:
+                    if flushed >= budget:
+                        break
+                    aid, bucket_ts = key
+                    end_ts = bucket_ts + delta
+                    if self.backfill.is_historical_complete(aid, tf, bucket_ts):
+                        self.repo.aggregate_to_timeframe(aid, tf, bucket_ts, end_ts)
+                        self._publish_database_rollup(aid, tf, bucket_ts)
+                        self._dirty[tf].discard(key)
+                        self._last_open_flush_by_key[(tf, aid, bucket_ts)] = now
+                        flushed += 1
+                    elif self.logger:
+                        self.logger.debug(
+                            "Skipping open %s bucket for asset_id=%s - backfill not complete",
+                            tf,
+                            aid,
+                        )
+                if flushed:
+                    self._last_open_flush[tf] = now
+                continue
+
             for key in keys:
                 aid, bucket_ts = key
                 end_ts = bucket_ts + delta
 
-                if self.database_rollup or end_ts > latest_m1:
+                if end_ts > latest_m1:
                     if self.backfill.is_historical_complete(aid, tf, bucket_ts):
-                        if self.database_rollup:
-                            self.repo.aggregate_to_timeframe(aid, tf, bucket_ts, end_ts)
-                            self._publish_database_rollup(aid, tf, bucket_ts)
-                            self._dirty[tf].discard(key)
-                            self._last_open_flush[tf] = now
-                            continue
                         data = acc.get(key)
                         if data:
                             to_persist.append(
