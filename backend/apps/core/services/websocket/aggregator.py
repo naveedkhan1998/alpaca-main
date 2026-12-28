@@ -217,7 +217,9 @@ class TimeframeAggregator:
                 budget = max(1, self.max_database_rollups_per_flush)
                 ordered_keys = sorted(
                     keys,
-                    key=lambda k: self._last_open_flush_by_key.get((tf, k[0], k[1]), 0.0),
+                    key=lambda k: self._last_open_flush_by_key.get(
+                        (tf, k[0], k[1]), 0.0
+                    ),
                 )
                 flushed = 0
                 for key in ordered_keys:
