@@ -25,6 +25,7 @@ import { useGraphShortcuts } from './hooks/useGraphShortcuts';
 import { useReplayController } from './hooks/useReplayController';
 import { useReplayEngine } from './hooks/useReplayEngine';
 import { useIndicators } from './hooks/useIndicators';
+import { buildCandleDateMap, DAILY_TIMEFRAME } from './lib/postCounts';
 import { useChartDownload } from './hooks/useChartDownload';
 import ChartToolbar from './components/controls/ChartToolbar';
 import GraphPanelLayout from './components/layout/GraphPanelLayout';
@@ -128,6 +129,13 @@ const GraphsPage: React.FC = () => {
     seriesType,
     isDarkMode,
   });
+
+  // UTC dates of the daily candles, used to place the post count bars
+  const candleDates = useMemo(
+    () =>
+      timeframe === DAILY_TIMEFRAME ? buildCandleDateMap(candles) : undefined,
+    [candles, timeframe]
+  );
 
   // Replay Engine (Animation Loop & Data Derivation)
   const {
@@ -407,6 +415,9 @@ const GraphsPage: React.FC = () => {
             mainTimeScale={mainTimeScale}
             assetId={asset.id}
             symbol={asset.symbol}
+            assetClass={asset.asset_class}
+            timeframe={timeframe}
+            candleDates={candleDates}
             currentPrice={lastPrice}
             optionsOpen={asset.asset_class === 'us_equity' && optionsOpen}
             onToggleOptions={() => setOptionsOpen(open => !open)}
