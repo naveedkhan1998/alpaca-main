@@ -152,7 +152,7 @@ jobs:
           npx eslint . --no-warn-ignored
           eslint_exit=$?
           if [ "${{ github.event_name }}" = "push" ]; then
-            npx eslint . --no-warn-ignored -f @microsoft/eslint-formatter-sarif -o reports/eslint.sarif || true
+            npx eslint . --no-warn-ignored -f ./node_modules/eslint-sarif-next/dist/index.js -o reports/eslint.sarif || true
           fi
           exit $eslint_exit
 
