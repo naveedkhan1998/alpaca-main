@@ -28,8 +28,8 @@
     "backend:shell": "docker compose exec -it backend sh"
   },
   "devDependencies": {
-    "@nx/docker": "^24.1.1",
-    "@nx/js": "^24.1.1",
+    "@nx/docker": "^24.2.1",
+    "@nx/js": "^24.2.1",
     "nx": "^24.1.1"
   },
   "overrides": {
